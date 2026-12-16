@@ -13,7 +13,8 @@ export default defineConfig({
                 rootDir: resolve(import.meta.dirname, 'src')
             },
             exclude: [
-                'src/components/__tests__/**'
+                // Every test folder, internal composables' included: none of it is published.
+                'src/**/__tests__/**'
             ]
         })
     ],
