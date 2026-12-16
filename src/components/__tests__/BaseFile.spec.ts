@@ -112,6 +112,39 @@ describe('BaseFile', () => {
         expect(input.files).toBe(list);
     });
 
+    it('writes a list the model already holds at mount', async () => {
+        const list = fileList(new File([
+            'draft'
+        ], 'draft.txt'));
+        const original = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'files')!;
+        const written = new WeakMap<HTMLInputElement, FileList>();
+
+        // jsdom refuses a borrowed FileList, so the setter is observed instead.
+        Object.defineProperty(HTMLInputElement.prototype, 'files', {
+            get() {
+                return written.get(this) ?? null;
+            },
+            set(value: FileList) {
+                written.set(this, value);
+            },
+            configurable: true
+        });
+
+        try {
+            const wrapper = mount(BaseFile, {
+                props: {
+                    modelValue: list
+                }
+            });
+
+            await nextTick();
+
+            expect(wrapper.find('input').element.files).toBe(list);
+        } finally {
+            Object.defineProperty(HTMLInputElement.prototype, 'files', original);
+        }
+    });
+
     it('does not write back the list the input already holds', async () => {
         const wrapper = mount(BaseFile, {
             props: {

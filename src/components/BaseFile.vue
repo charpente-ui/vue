@@ -24,20 +24,27 @@ function handleChange(event: Event) {
 
 // The element only fills `files` from the picker, so a list set by the app —
 // a drop zone, a restored draft — is written back, or the native `required`
-// and a native submission would both see an empty input.
-watch(model, (value) => {
-    // Defensive null guard required by the `HTMLInputElement | null` ref type.
-    // The watcher stops at unmount, so the model never changes without the
-    // element — excluded from coverage rather than fake-tested.
+// and a native submission would both see an empty input. The element is watched
+// too: a list the model already holds at mount is written as soon as it exists.
+watch([
+    model,
+    inputRef
+], ([
+    value,
+    input
+]) => {
+    // Defensive null guard required by the `HTMLInputElement | null` ref type: the
+    // watcher first fires once the element exists and stops at unmount, before the
+    // ref goes back to null — excluded from coverage rather than fake-tested.
     /* v8 ignore next 3 */
-    if (!inputRef.value) {
+    if (!input) {
         return;
     }
 
     if (!value) {
-        inputRef.value.value = '';
-    } else if (inputRef.value.files !== value) {
-        inputRef.value.files = value;
+        input.value = '';
+    } else if (input.files !== value) {
+        input.files = value;
     }
 });
 
