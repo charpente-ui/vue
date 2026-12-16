@@ -1,11 +1,42 @@
-/* Palette taken from .github/banner.svg — same mark, same colours. The theme
-   derives its own --vp-* brand variables from these. */
+/**
+ * Charpente UI docs — brand tokens for the shared @frontfactory/vitepress-theme.
+ *
+ * Restyle only through these --ff-* custom properties; the theme itself is never edited here.
+ *
+ * The accent is the plum of .github/banner.svg, one step darker (#a3386a) so it clears WCAG AA
+ * on every light surface (5.10:1 at worst, white on it 6.30:1). The dark theme's pink tint
+ * clears 5.72:1.
+ *
+ * The theme's light neutrals are warm (a cream paper); Charpente uses plain greys instead, with
+ * no hue, so the plum only shows on the accents. Same choice as the UnSass, Magnesium and
+ * Readmore docs.
+ */
+
+/* Light only: the dark scheme keeps the theme's own neutrals. */
+:root:not(.dark) {
+    --ff-color-paper: #f5f5f5;
+    --ff-color-surface: #fcfcfc;
+    --ff-color-surface-alt: #ededed;
+    --ff-color-secondary: #e7e7e7;
+    --ff-color-ink: #1a1a1a;
+    --ff-color-ink-muted: #4a4a4a;
+    --ff-color-ink-faint: #5e5e5e;
+    --ff-color-rule: #e0e0e0;
+    --ff-color-rule-strong: #cbcbcb;
+}
+
 :root {
-    --ff-color-accent: #b84277;
+    --ff-color-accent: #a3386a;
     --ff-color-accent-hover: #8a2f59;
-    --ff-color-accent-contrast: #ffffff;
-    --ff-color-accent-soft: rgb(184 66 119 / 9%);
-    --ff-color-accent-glow: rgb(184 66 119 / 16%);
+    --ff-color-accent-contrast: #fff;
+    --ff-color-accent-soft: rgb(163 56 106 / 9%);
+    --ff-color-accent-glow: rgb(163 56 106 / 16%);
+
+    /* Display font for headings, shared with the UnSass, Magnesium and Readmore docs. */
+    --ff-font-display: 'Montserrat Variable', var(--vp-font-family-base);
+
+    /* The theme ships the two hero washes off; the brand wants them on. */
+    --ff-hero-glow-opacity: 1;
 }
 
 .dark {
@@ -14,6 +45,45 @@
     --ff-color-accent-contrast: #1a0a12;
     --ff-color-accent-soft: rgb(224 122 163 / 13%);
     --ff-color-accent-glow: rgb(224 122 163 / 20%);
+
+    --cui-coral: #ff8a80;
+    --cui-coral-glow: rgb(255 138 128 / 16%);
+}
+
+/* The coral end of the brand gradient, site-only. #d64b45 is the shade that still clears 3.89:1
+   on the light paper, enough for the hero title (large text); the dark tint clears 7.52:1. */
+:root {
+    --cui-coral: #d64b45;
+    --cui-coral-glow: rgb(242 112 107 / 14%);
+    --cui-gradient: linear-gradient(100deg, var(--ff-color-accent), var(--cui-coral) 65%);
+}
+
+/* Hero: the headline takes the plum to coral gradient, and the far wash turns coral so the two
+   glows read as the two ends of the brand. `.ff-theme` matches the theme's own specificity. */
+.ff-theme .ff-hero-title {
+    /* Shrink the box to the text, so the gradient runs across the words and not the column. */
+    width: fit-content;
+    background: var(--cui-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.ff-theme .ff-hero-glow-far {
+    background: radial-gradient(circle closest-side at 50% 50%, var(--cui-coral-glow), transparent);
+}
+
+/* Hovered feature cards take the coral end on their index. */
+.ff-theme .ff-feature-linked:hover .ff-feature-index::before {
+    color: var(--cui-coral);
+}
+
+/* Forced colours drop the gradient: the title falls back to plain text. */
+@media (forced-colors: active) {
+    .ff-theme .ff-hero-title {
+        background: none;
+        color: CanvasText;
+    }
 }
 
 .demo {

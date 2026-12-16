@@ -4,6 +4,13 @@
          fill="none"
          aria-hidden="true"
          focusable="false">
+        <defs>
+            <linearGradient id="hero-brand" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="var(--vp-c-brand-1)"/>
+                <stop offset="1" stop-color="var(--cui-coral, var(--vp-c-brand-1))"/>
+            </linearGradient>
+        </defs>
+
         <!-- Back sheet -->
         <rect x="98" y="108" width="232" height="272" rx="8"
               fill="var(--vp-c-bg-alt)"
@@ -61,8 +68,8 @@
         <line x1="142" y1="212" x2="232" y2="212" stroke="var(--vp-c-text-2)" stroke-width="1.5"/>
 
         <!-- Button -->
-        <rect x="116" y="240" width="88" height="30" rx="6" fill="var(--vp-c-text-1)"/>
-        <line x1="136" y1="255" x2="184" y2="255" stroke="var(--vp-c-bg)" stroke-width="1.5"/>
+        <rect x="116" y="240" width="88" height="30" rx="6" fill="url(#hero-brand)"/>
+        <line x1="136" y1="255" x2="184" y2="255" stroke="#fff" stroke-width="1.5"/>
 
         <!-- Colophon: rule, logo grid mark and folio number -->
         <line x1="116" y1="316" x2="296" y2="316" stroke="var(--vp-c-divider)" stroke-width="1"/>
