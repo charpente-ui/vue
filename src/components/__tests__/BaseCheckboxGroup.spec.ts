@@ -1,12 +1,32 @@
 import { mount } from '@vue/test-utils';
 import { describe, it, expect } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import BaseCheckboxGroup from '../BaseCheckboxGroup.vue';
 import BaseCheckbox from '../BaseCheckbox.vue';
 import BaseField from '../BaseField.vue';
 import BaseSupportingText from '../BaseSupportingText.vue';
 
 describe('BaseCheckboxGroup', () => {
+    it('passes name to the items and not to the fieldset', () => {
+        const wrapper = mount(BaseCheckboxGroup, {
+            attrs: {
+                name: 'ship'
+            },
+            slots: {
+                default: () => [
+                    h(BaseCheckbox, { value: 'a' }),
+                    h(BaseCheckbox, { value: 'b' })
+                ]
+            }
+        });
+
+        expect(wrapper.find('fieldset').attributes('name')).toBeUndefined();
+
+        for (const input of wrapper.findAll('input')) {
+            expect(input.attributes('name')).toBe('ship');
+        }
+    });
+
     it('renders a fieldset with slot content', () => {
         const wrapper = mount(BaseCheckboxGroup, {
             slots: {

@@ -174,8 +174,8 @@ control.value?.el?.focus();
 
 #### Attributes
 
-All of them land on the `<fieldset>`: `id`, `class`, `aria-*`, `name`, `disabled`… `name` also reaches every item
-(generated when omitted), and `disabled` disables every item natively. An explicit `aria-describedby` or `aria-invalid`
+All of them land on the `<fieldset>`: `id`, `class`, `aria-*`, `disabled`… except `name`, which goes to every item
+instead (generated when omitted), and `disabled` disables every item natively. An explicit `aria-describedby` or `aria-invalid`
 wins over the generated one: see [Describing the group](#describing-the-group).
 
 #### Exposed
