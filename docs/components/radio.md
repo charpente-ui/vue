@@ -10,8 +10,8 @@ A native radio that finds its `name` and its model from the surrounding group, o
 import { CRadio, CRadioGroup } from '@charpente-ui/vue';
 ```
 
-`CRadioGroup` renders the `<fieldset>` that holds them together: one model, one shared `name`, one description. The two
-are documented here because a radio on its own is the exception, not the rule.
+`CRadioGroup` renders the `<fieldset>` that holds them together: one model, one shared `name`, one description. Both
+components are documented on this page, because a radio on its own is the exception, not the rule.
 
 ## Examples
 
@@ -53,7 +53,9 @@ A `CSupportingText` inside the group is announced once, when the fieldset is ent
 
 ### Required, with validation
 
-`required` on the radios and a `CSupportingText validation` in the group: the error shows after a rejected submit and clears on a choice. The demo resets its model on the form's `reset` event, because `form.reset()` does not touch a Vue model: see [Rules and reset](/guide/validation#rules-and-reset).
+`required` on the radios and a `CSupportingText validation` in the group: the error shows after a rejected submit and
+clears on a choice. The demo resets its model on the form's `reset` event, because `form.reset()` does not touch a Vue
+model: see [Rules and reset](/guide/validation#rules-and-reset).
 
 <Demo><GroupRequired/></Demo>
 
@@ -108,20 +110,31 @@ Leave it out and the group falls back to a generated one — see
 
 #### Props
 
-| Prop    | Type                      | Default     | Description                                                                                                                                                                               |
-|---------|---------------------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `value` | `unknown`                 | —           | **Required.** Value this radio selects                                                                                                                                                    |
-| `rule`  | `ValidationRule<unknown>` | `undefined` | See [Rules of your own](/guide/validation#rules-of-your-own). `unknown` because a radio value is yours to choose — [narrow it](/guide/validation#the-value-type-is-wider-than-your-field) |
+| Prop    | Type                      | Default | Description                                                                                                                                                                               |
+|---------|---------------------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `value` | `unknown`                 | —       | **Required.** Value this radio selects                                                                                                                                                    |
+| `rule`  | `ValidationRule<unknown>` | —       | See [Rules of your own](/guide/validation#rules-of-your-own). `unknown` because a radio value is yours to choose — [narrow it](/guide/validation#the-value-type-is-wider-than-your-field) |
 
 #### Model
 
-| Binding   | Type      | Description                                  |
-|-----------|-----------|----------------------------------------------|
-| `v-model` | `unknown` | Ignored inside a group, which owns the model |
+| Binding   | Type      | Default | Description                              |
+|-----------|-----------|---------|------------------------------------------|
+| `v-model` | `unknown` | —       | Equals `value` when this radio is picked |
+
+Inside a group, the group's model takes over: a `v-model` on the radio itself is ignored, with a warning in
+development.
+
+::: tip
+Standalone, `CRadio` accepts any `value`, booleans and objects included. Vue matches it against the model with a loose,
+structural equality, exactly as `v-model` does on a native radio. Inside a group the model is typed `string | number`;
+stick to those types there, as TypeScript cannot enforce it on the `value` prop without dropping standalone object
+support.
+:::
 
 #### Attributes
 
-`name`, `disabled`, `required`, `class`… pass through. An explicit `name` wins over the group's.
+All of them land on the `<input type="radio">`: `name`, `disabled`, `required`, `class`… An explicit `id`,
+`aria-describedby` or `aria-invalid` wins over the generated one, and an explicit `name` wins over the group's.
 
 #### Exposed
 
@@ -143,38 +156,37 @@ control.value?.el?.focus();
 
 #### Props
 
-| Prop     | Type     | Default | Description                                           |
-|----------|----------|---------|-------------------------------------------------------|
-| `legend` | `string` | none    | Text of the `<legend>` rendered first, naming the group |
+| Prop     | Type     | Default | Description                                             |
+|----------|----------|---------|---------------------------------------------------------|
+| `legend` | `string` | —       | Text of the `<legend>` rendered first, naming the group |
 
 #### Model
 
-| Binding   | Type               | Description                 |
-|-----------|--------------------|-----------------------------|
-| `v-model` | `string \| number` | Value of the selected radio |
+| Binding   | Type               | Default | Description                 |
+|-----------|--------------------|---------|-----------------------------|
+| `v-model` | `string \| number` | —       | Value of the selected radio |
 
 #### Slots
 
-| Slot      | Description                         |
-|-----------|-------------------------------------|
+| Slot      | Description                                |
+|-----------|--------------------------------------------|
 | `default` | The radios, after the `legend` prop if set |
-
-::: tip
-Standalone, `CRadio` accepts any `value` — Vue compares by reference, exactly as it does natively. Inside a group the model is typed `string | number`; stick to those types there, as TypeScript cannot enforce it on the `value`
-prop without dropping standalone object support.
-:::
 
 #### Attributes
 
-Attributes land on the `<fieldset>`: `id`, `class`, `aria-*`, `name`, `disabled`… `name` also reaches every item (generated for radios when omitted), and `disabled` disables every item natively. An explicit `aria-describedby` or `aria-invalid` wins over the generated one, see [Describing the group](#describing-the-group).
+All of them land on the `<fieldset>`: `id`, `class`, `aria-*`, `name`, `disabled`… `name` also reaches every item
+(generated when omitted), and `disabled` disables every item natively. An explicit `aria-describedby` or `aria-invalid`
+wins over the generated one: see [Describing the group](#describing-the-group).
 
 #### Exposed
 
-| Property | Type                          | Description                              |
-|----------|-------------------------------|------------------------------------------|
-| `el`     | `HTMLFieldSetElement \| null` | The `<fieldset>`, through a template ref |
-| `invalid` | `boolean`                    | The same state, through a template ref   |
-| `message` | `string`                     | The same message, through a template ref |
+| Property  | Type                          | Description                                                |
+|-----------|-------------------------------|------------------------------------------------------------|
+| `el`      | `HTMLFieldSetElement \| null` | The `<fieldset>`, through a template ref                   |
+| `invalid` | `boolean`                     | `true` while a radio the browser rejected is still invalid |
+| `message` | `string`                      | The browser's localized validation message, or `''`        |
+
+Inside a `CField`, `invalid` and `message` reflect the field's state.
 
 ## Accessibility
 

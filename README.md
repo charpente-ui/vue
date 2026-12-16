@@ -28,7 +28,7 @@ npm install @charpente-ui/vue
 |-------------|------------------------------------------------------------------------------------|
 | Vue         | **3.5 or newer**: ids are built on Vue's own `useId()`                             |
 | Modules     | **ESM only**: a single `import` entry, no CommonJS build                           |
-| Node        | **22.22.2 or newer**, declared in `engines`: pnpm refuses an older Node, npm warns |
+| Node        | **22.22.2 or newer**, declared in `engines`: npm and pnpm warn on an older Node    |
 
 See [Requirements](https://charpente.frontfactory.dev/guide/introduction#requirements) for what happens on an older Vue.
 

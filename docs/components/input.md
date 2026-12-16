@@ -4,7 +4,7 @@ description: CInput — a native Vue 3 text input with a generated id, automatic
 
 # Input
 
-A native text input with a generated id, label linking and the native `v-model` modifiers.
+A native input with a generated id, automatic label linking and the `v-model` modifiers you know from plain Vue.
 
 ```ts
 import { CInput } from '@charpente-ui/vue';
@@ -35,21 +35,21 @@ import Basic from '../demos/input-basic.vue';
 
 ### Props
 
-Only one. `type`, `placeholder`, `required`, `pattern`, `disabled` and every other input attribute pass through — which
-is why there is no `type` prop to learn.
+Only `rule`. `type`, `placeholder`, `required`, `pattern`, `disabled` and every other input attribute pass through,
+which is why there is no `type` prop to learn.
 
-| Prop   | Type                                            | Default     | Description                                                  |
-|--------|-------------------------------------------------|-------------|--------------------------------------------------------------|
-| `rule` | `ValidationRule<string \| number \| undefined>` | `undefined` | See [Rules of your own](/guide/validation#rules-of-your-own) |
+| Prop   | Type                                            | Default | Description                                                  |
+|--------|-------------------------------------------------|---------|--------------------------------------------------------------|
+| `rule` | `ValidationRule<string \| number \| undefined>` | —       | See [Rules of your own](/guide/validation#rules-of-your-own) |
 
 ### Model
 
-| Binding   | Type               | Modifiers                   |
-|-----------|--------------------|-----------------------------|
-| `v-model` | `string \| number` | `.trim`, `.number`, `.lazy` |
+| Binding   | Type               | Default | Description                                           |
+|-----------|--------------------|---------|-------------------------------------------------------|
+| `v-model` | `string \| number` | —       | Supports the `.trim`, `.number` and `.lazy` modifiers |
 
-Each one is opt-in. A plain `v-model` touches nothing — the value reaches you exactly as typed, spaces included,
-like a plain `<input>`:
+Each modifier is opt-in. A plain `v-model` touches nothing: the value reaches you exactly as typed, spaces included,
+like on a plain `<input>`:
 
 ```vue
 <CInput v-model="name"/>       <!-- "  Ada  " stays "  Ada  " -->
@@ -87,11 +87,11 @@ library to the next. Charpente implements them to match the native input.
 
 ### Attributes
 
-All of them. An explicit `id` or `aria-describedby` always wins over the generated one.
+All of them land on the `<input>`. An explicit `id`, `aria-describedby` or `aria-invalid` wins over the generated one.
 
 ::: tip
-Generated ids and names are prefixed with `cui-` (for example `cui-v-0`), so they never collide with ids from your app
-or another library on the page.
+Generated ids are prefixed with `cui-` (for example `cui-v-0`), so they never collide with ids from your app or another
+library on the page. See [Ids](/guide/ids).
 :::
 
 ### Exposed
@@ -120,7 +120,7 @@ control.value?.el?.focus();
 | <kbd>Enter</kbd>  | Submits the form (implicit submission) |
 | Text editing keys | Native, unmodified                     |
 
-### Labelling
+### Labeling
 
 An input needs an accessible name. Either wrap it in a [`CField`](/components/field) with a
 [`CLabel`](/components/label), or pass `aria-label` yourself. Charpente never invents a name for you.

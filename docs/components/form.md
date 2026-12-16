@@ -4,7 +4,7 @@ description: CForm — a Vue 3 form that stops the page reload and turns the bro
 
 # Form
 
-A form that stops the page reload, and optionally turns the browser's own validation into something you can display.
+A form that never reloads the page, and can turn the browser's own validation into messages you display yourself.
 
 ```ts
 import { CForm } from '@charpente-ui/vue';
@@ -36,21 +36,27 @@ button, [demonstrated in the guide](/guide/validation#the-save-draft-escape-hatc
 
 ### Props
 
-| Prop       | Type      | Default | Description                                              |
-|------------|-----------|---------|----------------------------------------------------------|
-| `validate` | `boolean` | `false` | Opt into native validation and expose the browser's messages |
+| Prop       | Type      | Default | Description                                                                                          |
+|------------|-----------|---------|------------------------------------------------------------------------------------------------------|
+| `validate` | `boolean` | `false` | Suppress the native bubbles, block `submit` until the form is valid, focus the first invalid control |
+
+### Slots
+
+| Slot      | Description        |
+|-----------|--------------------|
+| `default` | The form's content |
 
 ### Events
 
-| Event            | Payload       | When                                          |
-|------------------|---------------|-----------------------------------------------|
-| `submit`         | `SubmitEvent` | The form was submitted and passed validation  |
-| `invalid-submit` | `SubmitEvent` | `validate` refused the submission             |
+| Event            | Payload       | When                                                                    |
+|------------------|---------------|-------------------------------------------------------------------------|
+| `submit`         | `SubmitEvent` | The form was submitted; with `validate`, only once it passes validation |
+| `invalid-submit` | `SubmitEvent` | `validate` refused the submission                                       |
 
 `preventDefault()` is always called for you — with or without `validate`, the page never reloads.
 
-`invalid-submit` is what a blocked submission is for. Focus already moves to the first invalid control, but that is all
-the app is told: the event is where an error summary, an analytics call or a scroll belongs.
+`invalid-submit` is how the app learns a submission was blocked. Focus already moves to the first invalid control, but
+nothing else happens: the event is where an error summary, an analytics call or a scroll belongs.
 
 ```vue
 <CForm validate @submit="save" @invalid-submit="trackFailure">
@@ -59,15 +65,10 @@ the app is told: the event is where an error summary, an analytics call or a scr
 It is named `invalid-submit` rather than `invalid` so that `@invalid` keeps reaching the DOM: a declared emit is taken
 out of `$attrs`, and a native event name is not the library's to take.
 
-### Slots
-
-| Slot      | Description        |
-|-----------|--------------------|
-| `default` | The form's content |
-
 ### Attributes
 
-All of them land on the `<form>`: `autocomplete`, `name`, `class`… `novalidate` is set for you when `validate` is on,
+All of them land on the `<form>`: `autocomplete`, `name`, `class`… An explicit `id` wins over the generated one.
+`novalidate` is set for you when `validate` is on,
 so the browser's bubbles never appear. Passing `novalidate` yourself keeps it, which is how you turn the native
 constraints off without opting into `validate`; `:novalidate="false"` is the way to remove it again.
 

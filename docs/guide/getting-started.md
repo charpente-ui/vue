@@ -4,6 +4,8 @@ description: "Install @charpente-ui/vue with npm, pnpm, yarn or bun, then build 
 
 # Getting started
 
+Install the package, then build an accessible form with native validation in a few lines.
+
 ## Install
 
 ::: code-group
@@ -36,9 +38,12 @@ Check what you have with `npm ls vue`. See [Requirements](/guide/introduction#re
 The package is **ESM only**: it ships a single `import` entry, no CommonJS build. Vite, Nuxt, Webpack 5 and modern
 bundlers handle that natively; a setup that still resolves through `require()` will not load it.
 
+It also declares Node **22.22.2 or newer** in `engines`: on an older Node, npm warns with `EBADENGINE` and pnpm
+warns too; only `engine-strict` turns that into a failure. The floor concerns your tooling, not the browser.
+
 ## Your first form
 
-Every component is a named export, prefixed with `C`. Import only what you use — the build is ESM and tree-shakeable.
+Every component is a named export, prefixed with `C`. Import only what you use: the build is ESM and tree-shakeable.
 
 <script setup>
 import Demo from '../demos/form-validation.vue';
@@ -54,8 +59,8 @@ That form does four things you did not write:
 2. [`CSupportingText`](/components/supporting-text) registers itself, and the input's `aria-describedby` points at it.
 3. [`validate`](/guide/validation) suppresses the browser's error bubbles and blocks `submit` until the form is valid,
    focusing the first invalid control.
-4. Once the form has failed once, `CSupportingText validation` swaps its content for the browser's own localized
-   message, and clears it live as soon as the value becomes valid.
+4. After a rejected submit, `CSupportingText validation` swaps its content for the browser's own localized message,
+   and swaps it back as soon as the value becomes valid.
 
 [`CField`](/components/field) is the piece that removes the most boilerplate, and the one worth reading next: it
 generates the id, hands it to the label and the control, collects the hints that describe them, and exposes the
@@ -63,7 +68,7 @@ invalid state for you to style.
 
 ## Styling
 
-Nothing is styled. Pass `class`, `style`, or anything else — it lands on the native element:
+Nothing is styled. Pass `class`, `style` or anything else, and it lands on the native element:
 
 ```vue
 <CInput v-model="email" class="rounded border px-3 py-2"/>
@@ -81,7 +86,7 @@ touches the DOM during setup.
 <label for="cui-v-0">   <!-- identical on the server and in the browser -->
 ```
 
-`aria-describedby` is the exception: it reaches a control on hydration rather than in the server HTML —
+`aria-describedby` is the exception: it reaches a control on hydration rather than in the server HTML.
 [Ids › Server-side rendering](/guide/ids#server-side-rendering) explains why, and how to have it from the start.
 
 Nuxt needs no plugin and no configuration — import the components where you use them.

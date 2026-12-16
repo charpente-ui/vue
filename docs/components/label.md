@@ -4,7 +4,8 @@ description: "CLabel — a headless Vue 3 label that finds its for attribute fro
 
 # Label
 
-A label that finds its `for` on its own.
+A label that finds its `for` on its own inside a [`CField`](/components/field), or takes an explicit one when used
+alone.
 
 ```ts
 import { CLabel } from '@charpente-ui/vue';
@@ -39,9 +40,9 @@ Outside a field, point it at an id yourself.
 
 ### Props
 
-| Prop  | Type     | Default     | Description                                          |
-|-------|----------|-------------|------------------------------------------------------|
-| `for` | `string` | injected id | Explicit target id; wins over the injected field id  |
+| Prop  | Type     | Default | Description                                                               |
+|-------|----------|---------|---------------------------------------------------------------------------|
+| `for` | `string` | —       | Target id. Wins over the field id; omitted or empty, the field id is used |
 
 ### Slots
 
@@ -77,5 +78,7 @@ itself a click target that focuses the control. Both come from `for` matching an
 [`CField`](/components/field) exists.
 
 ::: warning
-Never use `CLabel` to name a `<fieldset>`: see [Naming the group](/components/checkbox#naming-the-group).
+Never use `CLabel` to name a `<fieldset>`: see [Naming the group](/components/checkbox#naming-the-group). Inside a
+`CRadioGroup` or `CCheckboxGroup`, a `CLabel` that neither wraps its control, nor has a `for`, nor sits in an item's own
+`CField` labels nothing; a warning is logged in development.
 :::

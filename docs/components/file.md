@@ -4,7 +4,8 @@ description: CFile — a headless Vue 3 file input with a v-model that actually 
 
 # File
 
-A file input with a `v-model` that actually works, including resetting it and setting it from your app.
+A file input with a `v-model` that works both ways: the selection reaches your model, and a model set by your app
+reaches the input, cleared selection included.
 
 ```ts
 import { CFile } from '@charpente-ui/vue';
@@ -18,43 +19,22 @@ import { CFile } from '@charpente-ui/vue';
 import Basic from '../demos/file-basic.vue';
 </script>
 
-Set the model back to `null` and the native input clears with it — try the button. Set it to a `FileList` and the native input receives it too.
+Set the model back to `null` and the native input clears with it: try the button.
 
 <Demo><Basic/></Demo>
 
 <<< ../demos/file-basic.vue
 
-## API Reference
+### Setting the files from your app
 
-### Props
+A file input cannot be controlled: for security reasons a script may clear `input.value` but never set it, so Vue's
+usual `v-model` machinery does not apply. `CFile` syncs the `FileList` into your model on `change`, and handles the
+part people miss: setting the model back to `null` clears the native input. Without that, the file name stays on
+screen after a "remove" button has already emptied your state.
 
-Only one, and it is optional.
-
-| Prop   | Type                                            | Default     | Description                                                  |
-|--------|-------------------------------------------------|-------------|--------------------------------------------------------------|
-| `rule` | `ValidationRule<FileList \| null \| undefined>` | `undefined` | See [Rules of your own](/guide/validation#rules-of-your-own) |
-
-### Model
-
-| Binding   | Type               | Description                          |
-|-----------|--------------------|--------------------------------------|
-| `v-model` | `FileList \| null` | The selected files, or `null`        |
-
-### Attributes
-
-All of them land on the `<input type="file">`: `accept`, `multiple`, `capture`, `required`, `class`… An explicit `id`
-or `aria-describedby` wins over the generated one.
-
-## Why this exists
-
-A file input cannot be controlled: assigning to `input.value` is forbidden for security reasons, so the usual `v-model`
-machinery does not apply. `CFile` syncs the `FileList` into your model on `change`, and — the part people miss — clears
-the native input when you set the model back to `null`. Without that, the file name stays on screen after a "remove"
-button has already emptied your state.
-
-The other direction works as well. When your app sets the model to a `FileList` — a drop zone, a restored draft — `CFile`
-writes it into the native input. Without that, the input would stay empty: `required` would reject the form and a native
-submission would send no file.
+The other direction works as well. When your app sets the model to a `FileList` (a drop zone, a restored draft),
+`CFile` writes it into the native input. Without that, the input would stay empty: `required` would reject the form
+and a native submission would send no file.
 
 ```ts
 const files = ref<FileList | null>(null);
@@ -69,6 +49,25 @@ function onDrop(event: DragEvent) {
     files.value = dt.files;
 }
 ```
+
+## API Reference
+
+### Props
+
+| Prop   | Type                                            | Default | Description                                                  |
+|--------|-------------------------------------------------|---------|--------------------------------------------------------------|
+| `rule` | `ValidationRule<FileList \| null \| undefined>` | —       | See [Rules of your own](/guide/validation#rules-of-your-own) |
+
+### Model
+
+| Binding   | Type               | Default | Description                   |
+|-----------|--------------------|---------|-------------------------------|
+| `v-model` | `FileList \| null` | —       | The selected files, or `null` |
+
+### Attributes
+
+All of them land on the `<input type="file">`: `accept`, `multiple`, `capture`, `required`, `class`… An explicit `id`,
+`aria-describedby` or `aria-invalid` wins over the generated one.
 
 ### Exposed
 

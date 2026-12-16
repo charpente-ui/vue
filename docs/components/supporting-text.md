@@ -4,7 +4,8 @@ description: "CSupportingText — hint and error text for a Vue 3 form, wired to
 
 # SupportingText
 
-Hint or error text, wired to its control through `aria-describedby`.
+Hint or error text, wired to its control through `aria-describedby`. With `validation`, it also displays the browser's
+own validation message.
 
 ```ts
 import { CSupportingText } from '@charpente-ui/vue';
@@ -27,7 +28,8 @@ Outside a field it simply renders its content with a generated id, ready for you
 
 ### Inside a field
 
-Several texts in the same field are all referenced, in mount order — a permanent hint and a conditional error coexist.
+Several texts in the same field are all referenced, in document order, so a permanent hint and a conditional error
+coexist.
 
 <Demo><InField/></Demo>
 
@@ -58,9 +60,8 @@ falls back to its slot content otherwise. One element, two jobs — see the
 | `as`         | `string \| Component` | `'p'`   | Tag or component to render in place of `<p>`                                |
 | `validation` | `boolean`             | `false` | Show the browser's validation message while invalid, slot content otherwise |
 
-`<p>` is not imposed by semantics, so you can change it. Two cases call
-for it: a `<label>` may only contain phrasing content, which a `<p>` is not, and a hint sitting inline next to a
-character counter reads better as a `<span>`.
+`<p>` is not imposed by semantics, so you can change it. Two cases call for it: a `<label>` may only contain phrasing
+content, which a `<p>` is not, and a hint sitting inline next to a character counter reads better as a `<span>`.
 
 ```vue
 <CSupportingText as="span">2 of 140 characters</CSupportingText>
@@ -98,9 +99,10 @@ control.value?.el?.scrollIntoView();
 
 ## Accessibility
 
-A `validation` text becomes a polite `aria-live` region, so a screen reader announces the message when it swaps in
-without interrupting typing on every keystroke. Pass an explicit `role="alert"` for an assertive announcement, or
-`aria-live` to override it.
+A `validation` text is a polite live region (`aria-live="polite"`), so a screen reader announces the message when it
+swaps in without interrupting typing on every keystroke. Pass `aria-live="assertive"` for an immediate announcement,
+or `aria-live="off"` to silence it. A `role` alone does not change it: the `aria-live` attribute the component sets
+takes precedence over the implicit one of `role="alert"` or `role="status"`.
 
 Once the value is fixed, the hint swaps back into that same region. Tested with Windows Narrator in Edge, the error is
 announced and the returning hint is not. The ARIA spec leaves room for a screen reader to read it out as well, so

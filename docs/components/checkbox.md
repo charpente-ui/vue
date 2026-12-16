@@ -11,7 +11,7 @@ import { CCheckbox, CCheckboxGroup } from '@charpente-ui/vue';
 ```
 
 `CCheckboxGroup` renders the `<fieldset>` that holds a set of them together: one array model, one optional `name`, one
-description. Both are documented here.
+description. Both components are documented on this page.
 
 ## Examples
 
@@ -57,7 +57,8 @@ Inside a `CCheckboxGroup`, drop the `v-model`: the group collects every checked 
 
 ### Single required checkbox
 
-A boolean checkbox with `required` blocks the submit until it is ticked; the message lands in the `CSupportingText validation`.
+A boolean checkbox with `required` blocks the submit until it is checked; the message lands in the
+`CSupportingText validation`.
 
 <Demo><Terms/></Demo>
 
@@ -65,7 +66,7 @@ A boolean checkbox with `required` blocks the submit until it is ticked; the mes
 
 ### Switch
 
-`role="switch"` turns the checkbox into a switch for assistive technology; a hint sits next to it.
+`role="switch"` turns the checkbox into a switch for assistive technology, with a hint under it.
 
 <Demo><Switch/></Demo>
 
@@ -81,7 +82,8 @@ A `CSupportingText` inside the group is announced once, when the fieldset is ent
 
 ### At least one
 
-A group has no validity of its own: put a `rule` on one checkbox. See [Rules on a group](/guide/validation#rules-on-a-group).
+A group has no validity of its own: put a `rule` on one checkbox. See
+[Rules on a group](/guide/validation#rules-on-a-group).
 
 <Demo><GroupMin/></Demo>
 
@@ -135,24 +137,32 @@ Leave it out and no `name` is emitted at all — see [Why no name is generated](
 
 #### Props
 
-| Prop            | Type                                                | Default     | Description                                                                                                                                                                                |
-|-----------------|-----------------------------------------------------|-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `value`         | `unknown`                                           | `undefined` | Value added to / removed from the model array when checked                                                                                                                                 |
-| `indeterminate` | `boolean`                                           | `false`     | Sets the DOM `indeterminate` property                                                                                                                                                      |
-| `rule`          | `ValidationRule<boolean \| unknown[] \| undefined>` | `undefined` | See [Rules of your own](/guide/validation#rules-of-your-own). The type covers a toggle, a value array and a group — [narrow it](/guide/validation#the-value-type-is-wider-than-your-field) |
+| Prop            | Type                                                | Default | Description                                                                                                                                                                                |
+|-----------------|-----------------------------------------------------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `value`         | `unknown`                                           | —       | Value added to / removed from the model array when checked                                                                                                                                 |
+| `indeterminate` | `boolean`                                           | `false` | Sets the DOM `indeterminate` property                                                                                                                                                      |
+| `rule`          | `ValidationRule<boolean \| unknown[] \| undefined>` | —       | See [Rules of your own](/guide/validation#rules-of-your-own). The type covers a toggle, a value array and a group — [narrow it](/guide/validation#the-value-type-is-wider-than-your-field) |
 
 #### Model
 
-| Binding   | Type                   | Description                                          |
-|-----------|------------------------|------------------------------------------------------|
-| `v-model` | `boolean \| unknown[]` | Boolean for a toggle, array when `value` is provided |
+| Binding   | Type                   | Default | Description                                                |
+|-----------|------------------------|---------|------------------------------------------------------------|
+| `v-model` | `boolean \| unknown[]` | —       | A boolean toggles; an array gets `value` added and removed |
 
-Inside a group, the group's model takes over and the local one is ignored.
+Inside a group, the group's model takes over: a `v-model` on the checkbox itself is ignored, with a warning in
+development.
+
+::: tip
+Standalone, `CCheckbox` accepts any `value`: strings, numbers, booleans, objects. Vue matches it against the model with
+a loose, structural equality, exactly as `v-model` does on a native checkbox. Inside a group the model is typed
+`(string | number)[]`; stick to those types there.
+:::
 
 #### Attributes
 
-`disabled`, `required`, `name`, `class`… all pass through. An explicit `name` wins over the group's — and a group with
-no `name` of its own emits none, so the box keeps whatever you set here, or nothing.
+All of them land on the `<input type="checkbox">`: `disabled`, `required`, `name`, `class`… An explicit `id`,
+`aria-describedby` or `aria-invalid` wins over the generated one, and an explicit `name` wins over the group's. A group
+with no `name` of its own emits none, so the box keeps whatever you set here, or nothing.
 
 #### Exposed
 
@@ -174,9 +184,9 @@ control.value?.el?.focus();
 
 #### Props
 
-| Prop     | Type     | Default | Description                                           |
-|----------|----------|---------|-------------------------------------------------------|
-| `legend` | `string` | none    | Text of the `<legend>` rendered first, naming the group |
+| Prop     | Type     | Default | Description                                             |
+|----------|----------|---------|---------------------------------------------------------|
+| `legend` | `string` | —       | Text of the `<legend>` rendered first, naming the group |
 
 #### Model
 
@@ -186,34 +196,34 @@ control.value?.el?.focus();
 
 #### Slots
 
-| Slot      | Description                             |
-|-----------|-----------------------------------------|
+| Slot      | Description                                    |
+|-----------|------------------------------------------------|
 | `default` | The checkboxes, after the `legend` prop if set |
-
-::: tip
-Standalone, `CCheckbox` accepts any value: strings, numbers, booleans, objects. Vue compares by reference, exactly as it does natively. Inside a group the model is typed `(string | number)[]`; stick to those types there.
-:::
 
 #### Attributes
 
-Attributes land on the `<fieldset>`: `id`, `class`, `aria-*`, `name`, `disabled`… `name` also reaches every item, and `disabled` disables every item natively. An explicit `aria-describedby` or `aria-invalid` wins over the generated one, see [Describing the group](#describing-the-group).
+All of them land on the `<fieldset>`: `id`, `class`, `aria-*`, `name`, `disabled`… `name` also reaches every item, and
+`disabled` disables every item natively. An explicit `aria-describedby` or `aria-invalid` wins over the generated one:
+see [Describing the group](#describing-the-group).
 
 #### Exposed
 
-| Property | Type                          | Description                              |
-|----------|-------------------------------|------------------------------------------|
-| `el`     | `HTMLFieldSetElement \| null` | The `<fieldset>`, through a template ref |
-| `invalid` | `boolean`                    | The same state, through a template ref   |
-| `message` | `string`                     | The same message, through a template ref |
+| Property  | Type                          | Description                                                   |
+|-----------|-------------------------------|---------------------------------------------------------------|
+| `el`      | `HTMLFieldSetElement \| null` | The `<fieldset>`, through a template ref                      |
+| `invalid` | `boolean`                     | `true` while a checkbox the browser rejected is still invalid |
+| `message` | `string`                      | The browser's localized validation message, or `''`           |
+
+Inside a `CField`, `invalid` and `message` reflect the field's state.
 
 ## Accessibility
 
 ### Keyboard
 
-| Key              | Behavior                        |
-|------------------|---------------------------------|
-| <kbd>Space</kbd> | Toggles the focused checkbox    |
-| <kbd>Tab</kbd>   | Moves focus in and out         |
+| Key              | Behavior                     |
+|------------------|------------------------------|
+| <kbd>Space</kbd> | Toggles the focused checkbox |
+| <kbd>Tab</kbd>   | Moves focus in and out       |
 
 Each checkbox is its own tab stop — unlike radios, which share one.
 

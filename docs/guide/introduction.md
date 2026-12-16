@@ -36,8 +36,8 @@ not a CSS variable. Styling is entirely yours.
 | Wiring `for`/`id` between every label and input               | [`CField`](/components/field) generates and shares one id                                     |
 | Checkbox arrays, indeterminate state, radio `name` attributes | [`CCheckbox`](/components/checkbox), [`CRadio`](/components/radio) and their groups handle it |
 | Pointing `aria-describedby` at hints that mount and unmount   | [`CSupportingText`](/components/supporting-text) registers itself                             |
-| Showing the browser's own validation messages, localized      | [`CForm validate`](/guide/validation) exposes them                                            |
-| `v-model` on a file input                                     | [`CFile`](/components/file) syncs the `FileList`                                              |
+| Showing the browser's own validation messages, localized      | [`CForm validate`](/guide/validation) and `CSupportingText validation` display them           |
+| `v-model` on a file input                                     | [`CFile`](/components/file) syncs the `FileList` both ways                                    |
 
 ## What it is not
 
@@ -70,10 +70,9 @@ a multilingual app runs them through its own `t()`. See [Native validation](/gui
 
 ::: tip They compose.
 Charpente is not an alternative to those libraries so much as a lower layer. Without `validate`, `CForm` leaves
-validation alone, so another library can own the validation entirely — and if you want the two to work together, a `rule` that
-returns that library's message feeds it into native validation, so `aria-invalid`, the supporting text and the blocked
-submit all keep working. That is the same shape as the
-[server-side recipe](/guide/validation#server-side-and-async-checks).
+validation alone, so another library can own it entirely. To make the two work together, a `rule` that returns that
+library's message feeds it into native validation, so `aria-invalid`, the supporting text and the blocked submit all
+keep working. That is the same shape as the [server-side recipe](/guide/validation#server-side-and-async-checks).
 :::
 
 The table above is the short version. [Comparison](/guide/comparison) is the long one: what each family actually
@@ -81,12 +80,11 @@ trades away, and where Charpente loses.
 
 ## Requirements
 
-| Requirement | Constraint                                                                         |
-|-------------|------------------------------------------------------------------------------------|
-| Vue         | **3.5 or newer** — the library builds its ids on Vue's own `useId()`, added in 3.5 |
-| Node        | **22.22.2 or newer** (`>=22.22.2`) — declared in `engines`, so it is checked when you install |
-| Modules     | ESM only — a single `import` entry, no CommonJS build                              |
+| Requirement | Constraint                                                                                                                  |
+|-------------|-----------------------------------------------------------------------------------------------------------------------------|
+| Vue         | **3.5 or newer**: the library builds its ids on Vue's own `useId()`, added in 3.5                                           |
+| Node        | **22.22.2 or newer**, declared as `engines.node: ">=22.22.2"`: npm and pnpm warn on an older Node, `engine-strict` fails |
+| Modules     | ESM only: a single `import` entry, no CommonJS build                                                                        |
 
-Vue is a peer dependency: the library never bundles its own copy. Nothing here constrains the browser at runtime, since
-the components render native elements and call no Node API — but `engines` is published on the package, so on an older Node
-pnpm refuses the installation outright and npm warns with `EBADENGINE`.
+Vue is a peer dependency: the library never bundles its own copy. The Node floor applies to installing and building
+only. At runtime the components render native elements and call no Node API, so nothing here constrains the browser.

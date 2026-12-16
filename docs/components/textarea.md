@@ -4,7 +4,8 @@ description: "CTextarea — a native Vue 3 textarea with the same generated id, 
 
 # Textarea
 
-A native textarea with the same wiring as [`CInput`](/components/input).
+A native textarea with the same wiring as [`CInput`](/components/input): a generated id, automatic label linking and the
+`v-model` modifiers.
 
 ```ts
 import { CTextarea } from '@charpente-ui/vue';
@@ -36,21 +37,18 @@ import Validation from '../demos/textarea-validation.vue';
 
 ### Props
 
-Only one, and it is optional.
-
-| Prop   | Type                                            | Default     | Description                                                  |
-|--------|-------------------------------------------------|-------------|--------------------------------------------------------------|
-| `rule` | `ValidationRule<string \| number \| undefined>` | `undefined` | See [Rules of your own](/guide/validation#rules-of-your-own) |
+| Prop   | Type                                            | Default | Description                                                  |
+|--------|-------------------------------------------------|---------|--------------------------------------------------------------|
+| `rule` | `ValidationRule<string \| number \| undefined>` | —       | See [Rules of your own](/guide/validation#rules-of-your-own) |
 
 ### Model
 
-| Binding   | Type               | Modifiers                   |
-|-----------|--------------------|-----------------------------|
-| `v-model` | `string \| number` | `.trim`, `.number`, `.lazy` |
+| Binding   | Type               | Default | Description                                           |
+|-----------|--------------------|---------|-------------------------------------------------------|
+| `v-model` | `string \| number` | —       | Supports the `.trim`, `.number` and `.lazy` modifiers |
 
-Each one is opt-in, and they behave exactly as on a plain `<textarea>` — and exactly as on
-[`CInput`](/components/input#model), where they are described in full: a plain `v-model` touches nothing, and a
-modifier changes what your app receives, never what the user is typing.
+Each modifier is opt-in and behaves exactly as on [`CInput`](/components/input#model), where they are described in
+full: a plain `v-model` touches nothing, and a modifier changes what your app receives, never what the user is typing.
 
 ::: tip
 `.lazy` is the useful one here: it updates the model on `change` rather than on every keystroke, which matters far
@@ -59,8 +57,8 @@ more on a long text field than on a single-line input.
 
 ### Attributes
 
-All of them land on the `<textarea>`: `rows`, `cols`, `maxlength`, `required`, `placeholder`, `class`… An explicit `id`
-or `aria-describedby` wins over the generated one.
+All of them land on the `<textarea>`: `rows`, `cols`, `maxlength`, `required`, `placeholder`, `class`… An explicit `id`,
+`aria-describedby` or `aria-invalid` wins over the generated one.
 
 ### Exposed
 
@@ -82,8 +80,8 @@ control.value?.el?.focus();
 
 ### Keyboard
 
-| Key                | Behavior                                                    |
-|--------------------|-------------------------------------------------------------|
-| <kbd>Tab</kbd>     | Moves focus in and out — it does **not** insert a tab character |
-| <kbd>Enter</kbd>   | Inserts a line break; does not submit the form               |
-| Text editing keys  | Native, unmodified                                           |
+| Key               | Behavior                                                       |
+|-------------------|----------------------------------------------------------------|
+| <kbd>Tab</kbd>    | Moves focus in and out; it does **not** insert a tab character |
+| <kbd>Enter</kbd>  | Inserts a line break; it does not submit the form              |
+| Text editing keys | Native, unmodified                                             |

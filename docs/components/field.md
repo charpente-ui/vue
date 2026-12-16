@@ -4,7 +4,7 @@ description: CField — wraps a label, a control and its supporting text, linkin
 
 # Field
 
-The wrapper that links a label, a control and its hints — one generated id, no manual wiring.
+The wrapper that links a label, a control and its hints through one generated id, with no manual wiring.
 
 ```ts
 import { CField } from '@charpente-ui/vue';
@@ -107,39 +107,45 @@ A third-party component is only accessible if it forwards that id down to its re
 
 ### Props
 
-None — but see [Precedence](#precedence) for how `id` is treated.
-
-### Attributes
-
-All of them land on the wrapper `<div>` — except `id`, which names the label/control pairing instead. See
-[Precedence](#precedence).
+None. `id` is an attribute, with a special treatment: see [Precedence](#precedence).
 
 ### Slots
 
-| Slot prop     | Type                  | Description                                            |
-|---------------|-----------------------|--------------------------------------------------------|
-| `id`          | `string`              | The shared field id                                    |
-| `describedBy` | `string \| undefined` | Space-separated ids of every registered supporting text |
-| `invalid`     | `boolean`             | True once the browser has rejected the control          |
-| `message`     | `string`              | The browser's localized validation message              |
+The `default` slot holds the label, the control and its supporting texts, and receives these props:
+
+| Slot prop     | Type                  | Description                                                           |
+|---------------|-----------------------|-----------------------------------------------------------------------|
+| `id`          | `string`              | The shared field id                                                   |
+| `describedBy` | `string \| undefined` | Space-separated ids of every registered supporting text, in DOM order |
+| `invalid`     | `boolean`             | `true` while a control the browser rejected is still invalid          |
+| `message`     | `string`              | The browser's localized validation message, or `''`                   |
+
+`invalid` only turns on when the browser rejects a control (on submit or `checkValidity()`), then follows it live, and
+turns off on a form reset.
+
+### Attributes
+
+All of them land on the wrapper `<div>`, except `id`, which names the label/control pairing instead. See
+[Precedence](#precedence).
 
 ### Exposed
 
-| Property  | Type      | Description                            |
-|-----------|-----------|----------------------------------------|
-| `el`      | `HTMLDivElement \| null` | The wrapper element, through a template ref |
-| `invalid` | `boolean` | The same state, through a template ref |
-| `message` | `string`  | The same message, through a template ref |
+| Property  | Type                     | Description                                     |
+|-----------|--------------------------|-------------------------------------------------|
+| `el`      | `HTMLDivElement \| null` | The wrapper element, through a template ref     |
+| `invalid` | `boolean`                | The `invalid` slot prop, through a template ref |
+| `message` | `string`                 | The `message` slot prop, through a template ref |
 
 ### Precedence
 
 Explicit always beats generated:
 
-| You pass                          | Result                                        |
-|-----------------------------------|-----------------------------------------------|
-| `id` on the control               | Used as-is; the field id is ignored           |
-| `for` on the label                | Used as-is                                    |
-| `aria-describedby` on the control | Used as-is; supporting texts are not appended |
+| You pass                          | Result                                                       |
+|-----------------------------------|--------------------------------------------------------------|
+| `id` on the control               | Used as-is; the field id is ignored                          |
+| `for` on the label                | Used as-is                                                   |
+| `aria-describedby` on the control | Used as-is; supporting texts are not appended                |
+| `aria-invalid` on the control     | Used as-is; the field's state is ignored                     |
 | `id` on `CField` itself           | Names the label/control pairing, **not** the wrapper `<div>` |
 
 That last row surprises people: `<CField id="email-field">` renders `<label for="email-field">` and
@@ -153,13 +159,22 @@ The [Ids](/guide/ids) guide covers the same cascade across the whole library, pl
 `CField` exists to make three things automatic that are otherwise forgotten: a label pointing at its control, hints
 referenced through `aria-describedby`, and `aria-invalid` on a rejected control.
 
+### One control per field
+
+Every control inside a field takes the field id and its `aria-describedby`, and is flagged `aria-invalid` whenever the
+field is. Two controls in one field would therefore share an id — invalid HTML, and a label that names only one of
+them. Wrap each control in its own `CField`.
+
+If several controls do end up in one field, the field stays invalid while any of the rejected ones still is, but it
+shows one message at a time: the latest one reported.
+
 ### Groups
 
-`CRadioGroup` and `CCheckboxGroup` are self-wired: without a `CField` around them, the `<fieldset>` tracks its own
-supporting texts and validation state. A `CField` wrapping a whole group keeps working as it always did and then owns
-that state. Either way, the `<fieldset>` carries `aria-describedby` and `aria-invalid`, the items carry neither and
-receive no field id — one id must not land on every input. Wrap each item in its own `CField` when it needs its own
-label. See
+`CRadioGroup` and `CCheckboxGroup` are the exception: a set of items handled as a single control. They are self-wired:
+without a `CField` around them, the `<fieldset>` tracks its own supporting texts and validation state; a `CField`
+wrapping a whole group owns that state instead. Either way, the `<fieldset>` carries `aria-describedby` and
+`aria-invalid`, and the items carry neither and receive no field id, since one id must not land on every input. Wrap
+each item in its own `CField` when it needs its own label. See
 [`CRadioGroup`](/components/radio#describing-the-group).
 
 ::: warning

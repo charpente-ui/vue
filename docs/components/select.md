@@ -4,7 +4,7 @@ description: "CSelect — a native Vue 3 select: write the options as markup, pa
 
 # Select
 
-A native select. Write the options yourself, hand it an array, or both.
+A native select. Write the options as markup, pass them as data, or mix both.
 
 ```ts
 import { CSelect } from '@charpente-ui/vue';
@@ -56,7 +56,8 @@ const options = computed<SelectOptionItem[]>(() => {
 ```
 
 ::: tip
-Values are bound with `:value`, not stringified into the DOM. A numeric `value` comes back as a **number** in your `v-model` — no `Number()` on the way out. The demo prints its `typeof` to prove it.
+Values are bound with `:value`, not stringified into the DOM. A numeric `value` comes back as a **number** in your
+`v-model`, with no `Number()` on the way out. The demo prints its `typeof` to prove it.
 :::
 
 ### Groups
@@ -84,17 +85,20 @@ Each attribute earns its place:
 - `selected` keeps it displayed until a choice is made.
 
 ::: warning
-The placeholder only works in **first** position. An empty-valued option placed later is an ordinary option and `required` accepts it — verified in Chrome: first position gives `validity.valueMissing === true`, second gives
-`false`. Since the slot renders before the `options` prop, putting the placeholder in the slot puts it where the spec
-needs it.
+The placeholder only works in **first** position. An empty-valued option placed later is an ordinary option and
+`required` accepts it. Verified in Chrome: first position gives `validity.valueMissing === true`, second gives `false`.
+Since the slot renders before the `options` prop, putting the placeholder in the slot puts it where the spec needs it.
 :::
 
 ::: tip
-Initialize your model to `''`, as the demo does, not `undefined`. With `undefined` no option matches, the browser still displays
-the first one, and your model silently disagrees with the screen.
+Initialize your model to `''`, as the demo does, not `undefined`. With `undefined` no option matches, the browser still
+displays the first one, and your model silently disagrees with the screen.
 :::
 
 ### Multiple
+
+With `multiple`, the model is an array. Start it as `[]`; an unbound or `undefined` model is shown as an empty
+selection.
 
 <Demo><Multiple/></Demo>
 
@@ -104,16 +108,16 @@ the first one, and your model silently disagrees with the screen.
 
 ### Props
 
-| Prop      | Type                                                                    | Default     | Description                                                                                                                                                                  |
-|-----------|-------------------------------------------------------------------------|-------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `options` | `SelectOptionItem[]`                                                    | `undefined` | Options rendered **after** the default slot                                                                                                                                  |
-| `rule`    | `ValidationRule<string \| number \| (string \| number)[] \| undefined>` | `undefined` | See [Rules of your own](/guide/validation#rules-of-your-own). The type covers single and `multiple` — [narrow it](/guide/validation#the-value-type-is-wider-than-your-field) |
+| Prop      | Type                                                                    | Default | Description                                                                                                                                                                  |
+|-----------|-------------------------------------------------------------------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `options` | `SelectOptionItem[]`                                                    | —       | Options rendered **after** the default slot                                                                                                                                  |
+| `rule`    | `ValidationRule<string \| number \| (string \| number)[] \| undefined>` | —       | See [Rules of your own](/guide/validation#rules-of-your-own). The type covers single and `multiple` — [narrow it](/guide/validation#the-value-type-is-wider-than-your-field) |
 
 ### Model
 
-| Binding   | Type                                       | Description                     |
-|-----------|--------------------------------------------|---------------------------------|
-| `v-model` | `string \| number \| (string \| number)[]` | An array when `multiple` is set |
+| Binding   | Type                                       | Default | Description                     |
+|-----------|--------------------------------------------|---------|---------------------------------|
+| `v-model` | `string \| number \| (string \| number)[]` | —       | An array when `multiple` is set |
 
 ### Slots
 
@@ -124,7 +128,23 @@ the first one, and your model silently disagrees with the screen.
 ### Attributes
 
 All of them land on the `<select>`: `multiple`, `required`, `disabled`, `size`, `autocomplete`, `class`… An explicit
-`id` or `aria-describedby` wins over the generated one.
+`id`, `aria-describedby` or `aria-invalid` wins over the generated one.
+
+### Exposed
+
+| Property | Type                        | Description                            |
+|----------|-----------------------------|----------------------------------------|
+| `el`     | `HTMLSelectElement \| null` | The `<select>`, through a template ref |
+
+```vue
+<CSelect ref="control"/>
+```
+
+```js
+const control = useTemplateRef('control');
+
+control.value?.el?.focus();
+```
 
 ### Types
 
@@ -142,22 +162,6 @@ interface SelectOptionGroup {
 }
 
 type SelectOptionItem = SelectOption | SelectOptionGroup | string | number;
-```
-
-### Exposed
-
-| Property | Type                        | Description                            |
-|----------|-----------------------------|----------------------------------------|
-| `el`     | `HTMLSelectElement \| null` | The `<select>`, through a template ref |
-
-```vue
-<CSelect ref="control"/>
-```
-
-```js
-const control = useTemplateRef('control');
-
-control.value?.el?.focus();
 ```
 
 ## Accessibility

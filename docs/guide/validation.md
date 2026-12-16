@@ -33,8 +33,8 @@ That is the whole setup. Everything below is a detail on top of it.
   an error summary or an analytics call.
 - Restores the pre-submit state on reset (`<button type="reset">` or `form.reset()`).
 
-Without `validate` nothing is validated for you, and you can bring your own validation library. Note that the browser still
-validates on its own in that case, bubbles included — `validate` is what replaces them, not what enables them.
+Without `validate`, Charpente leaves validation to the browser, and you can bring your own validation library. The
+browser still validates on its own in that case, bubbles included: `validate` replaces them, it does not enable them.
 
 ## When the error appears
 
@@ -42,13 +42,13 @@ This is the rule that governs everything else:
 
 **Nothing is shown until the first submit attempt. After that, the field re-checks live as the user types.**
 
-| Moment | What the user sees |
-|--------|--------------------|
+| Moment                                | What the user sees                                      |
+|---------------------------------------|---------------------------------------------------------|
 | Typing a bad value, before any submit | Nothing — a field must not shout at a value being typed |
-| Clicking submit | Every invalid field shows its message at once |
-| Fixing the value afterwards | The message clears as they type |
-| Breaking it again afterwards | The message comes back immediately |
-| After a reset | Back to silence |
+| Clicking submit                       | Every invalid field shows its message at once           |
+| Fixing the value afterwards           | The message clears as they type                         |
+| Breaking it again afterwards          | The message comes back immediately                      |
+| After a reset                         | Back to silence                                         |
 
 So a malformed email stays silent until the form is submitted. If you need it flagged sooner, call `checkValidity()`
 on the control yourself — through the element the component [exposes](/components/input#exposed) — for
@@ -112,9 +112,8 @@ from the label, either keep a hint in the supporting text, or replace the constr
 
 ::: warning
 A [`rule`](#rules-of-your-own) is the exception: it runs once the native constraints pass, which on an optional field
-includes the empty value. Rejecting `''` in a rule makes
-the field required in practice — but with your message instead of the browser's localized one, and with no `required`
-attribute to announce it to assistive technology.
+includes the empty value. Rejecting `''` in a rule makes the field required in practice, but with your message instead
+of the browser's localized one, and with no `required` attribute to announce it to assistive technology.
 
 ```ts
 // Wrong on an optional field: '' is rejected, so it is now mandatory.
@@ -155,7 +154,8 @@ handle: a `min-height`, or a reserved row in the field's grid.
 
 ::: tip
 The control also gets `aria-invalid` while it fails. The text is a polite live region (`aria-live="polite"`), so
-typing is not interrupted. Pass an explicit `role` (`role="alert"` to announce at once) or `aria-live` to change that.
+typing is not interrupted. Pass `aria-live="assertive"` to announce at once: a `role="alert"` alone would not, since
+the explicit `aria-live` overrides the role's implicit one.
 :::
 
 A [`CRadioGroup`](/components/radio#describing-the-group) or a
@@ -175,8 +175,8 @@ message flows to `CSupportingText validation` like any native error.
 
 <<< ../demos/validation-rule.vue
 
-A rule returns the error message, or an empty string when the value is acceptable — the contract of
-`setCustomValidity()`, which is what it drives underneath.
+A rule returns the error message, or an empty string when the value is acceptable: the contract of
+`setCustomValidity()`, which it drives underneath.
 
 ```ts
 (value, element) => string
@@ -234,7 +234,7 @@ there is no annotation that gets you out of it.
 ### Two things rules do on their own
 
 **Cross-field checks come free.** A rule is evaluated inside a computed, so anything reactive it reads becomes a
-dependency. In the demo above, editing the first password re-checks the second — no watcher, no dependency list, no
+dependency. In the demo above, editing the first password re-checks the second: no watcher, no dependency list, no
 `revalidate()` call. That applies to any reactive source: a store, a computed, an injected value.
 
 **Native constraints win.** A rule only runs once the HTML constraints already pass, so an empty `required` field keeps
@@ -264,7 +264,7 @@ develop:
 
 ### Server-side and async checks
 
-A rule is called synchronously — `checkValidity()` answers in the same tick — so a round-trip cannot happen *inside*
+A rule is called synchronously (`checkValidity()` answers in the same tick), so a round-trip cannot happen *inside*
 one. It does not need to: the rule is evaluated reactively, so it only has to **read** a ref you fill asynchronously.
 
 ```vue
@@ -289,16 +289,17 @@ const rule = () => pending.value ? 'Checking availability…' : serverError.valu
     <CField>
         <CLabel>Username</CLabel>
         <CInput v-model="username" required :rule="rule"/>
-        <CSupportingText validation :role="pending ? 'status' : undefined"/>
+        <CSupportingText validation/>
     </CField>
 </template>
 ```
 
 Two details carry it:
 
-- **Pending counts as invalid.** Returning a message while the check runs is what stops a submission fired before the answer
-  arrives. Leave it out and an unverified value slips through.
-- **`role="status"` while pending**, so the wait is announced politely, and only the error is assertive.
+- **Pending counts as invalid.** Returning a message while the check runs is what stops a submission fired before the
+  answer arrives. Leave it out and an unverified value slips through.
+- **Nothing to configure for announcements.** The validation text is already a polite live region, so both the wait
+  and the server's verdict are announced without interrupting typing.
 
 The same shape covers an error the server returns *after* submission: write it into `serverError` and the field goes
 invalid on its own. No separate error channel.
@@ -383,15 +384,16 @@ everything written inside the slot, but a component does not receive them unless
 **capture** phase — the `invalid` event does not bubble, so capturing is the only way to observe it without wiring a
 listener onto every control.
 
-| Event                      | When                                                       | What `CField` does                            |
-|----------------------------|------------------------------------------------------------|-----------------------------------------------|
-| `invalid` (capture)        | The browser rejects a value on submit or `checkValidity()` | Flags the field, stores the message           |
-| `input` (capture)          | The user types, before the field ever failed               | Ignored                                       |
-| `input`/`change` (capture) | The user edits **after** the field failed                  | Re-checks live, clearing as soon as it passes |
-| `reset` (on the form)      | The form is reset                                          | Back to the pre-submit state                  |
+| Event                      | When                                                       | What `CField` does                                                      |
+|----------------------------|------------------------------------------------------------|-------------------------------------------------------------------------|
+| `invalid` (capture)        | The browser rejects a value on submit or `checkValidity()` | Flags the field and the control, stores the message                     |
+| `input` (capture)          | The user types, before the field ever failed               | Ignored                                                                 |
+| `input`/`change` (capture) | The user edits **after** the field failed                  | Re-checks every flagged control, clearing once none of them still fails |
+| `reset` (on the form)      | The form is reset                                          | Back to the pre-submit state                                            |
 
 `invalid` is therefore the only thing that can *show* an error — which is why a rule violated before any submit stays
 silent. A control carrying a rule reports its state to the field directly, because custom validity is set by JavaScript
 after the triggering event has already been dispatched.
 
-A `CRadioGroup` or `CCheckboxGroup` without a `CField` around it listens the same way, on its `<fieldset>`: `invalid`, `input` and `change`, in the capture phase.
+A `CRadioGroup` or `CCheckboxGroup` without a `CField` around it listens the same way, on its `<fieldset>`: `invalid`,
+`input` and `change`, in the capture phase.

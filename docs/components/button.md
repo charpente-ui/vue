@@ -4,7 +4,7 @@ description: CButton — a native Vue 3 button that can render as any other tag 
 
 # Button
 
-A native button that can become any other tag without losing its behavior.
+A native button that defaults to `type="button"`, and can render as any other tag or component through `as`.
 
 ```ts
 import { CButton } from '@charpente-ui/vue';
@@ -34,6 +34,8 @@ to `type="button"` — ask for `submit` explicitly.
 
 ### Polymorphic
 
+`as` swaps the rendered tag, or renders a component such as `RouterLink`. Attributes and the exposed `el` follow it.
+
 ```vue
 <CButton as="a" href="/login">Login link</CButton>
 <CButton :as="RouterLink" to="/dashboard">Dashboard</CButton>
@@ -43,19 +45,20 @@ to `type="button"` — ask for `submit` explicitly.
 
 ### Props
 
-| Prop | Type                  | Default    | Description                                        |
-|------|-----------------------|------------|----------------------------------------------------|
-| `as` | `string \| Component` | `'button'` | Tag or component to render in place of `<button>`  |
+| Prop | Type                  | Default    | Description                                       |
+|------|-----------------------|------------|---------------------------------------------------|
+| `as` | `string \| Component` | `'button'` | Tag or component to render in place of `<button>` |
 
 ### Slots
 
-| Slot      | Description            |
-|-----------|------------------------|
-| `default` | The button's content   |
+| Slot      | Description          |
+|-----------|----------------------|
+| `default` | The button's content |
 
 ### Attributes
 
-Every other attribute (`type`, `disabled`, `form`, `formnovalidate`, `class`…) falls through to the rendered element.
+All of them land on the rendered element: `type`, `disabled`, `form`, `formnovalidate`, `class`… An explicit `type`
+wins over the `type="button"` default, which only applies when `as` is `'button'`.
 
 ### Exposed
 
