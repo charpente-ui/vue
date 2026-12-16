@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.14.0](https://github.com/charpente-ui/vue/compare/v2.13.0...v2.14.0) (2026-12-16)
+
+### Features
+
+* **checkbox:** support v-model:indeterminate ([1df3e8d](https://github.com/charpente-ui/vue/commit/1df3e8d7b3be27bbdcf03abd5d2147ceeb76360b))
+* **field:** flag an invalid field or group with data-invalid for styling ([a55697b](https://github.com/charpente-ui/vue/commit/a55697b032ed355bc3600f6a7dc67797b90926fe))
+* **input:** accept a null model in CInput, CTextarea and CSelect ([3980e76](https://github.com/charpente-ui/vue/commit/3980e76edbbd1be96a6a8777d87a5f266a6579b8))
+
+### Bug Fixes
+
+* **build:** stop publishing the declarations of internal tests ([45b0138](https://github.com/charpente-ui/vue/commit/45b0138773865b689b150f11d7eefd9da7b4ca9d))
+* **button:** expose SVG root elements ([fc13ab5](https://github.com/charpente-ui/vue/commit/fc13ab56956325d14acf878d559860770ca1e327))
+* **components:** name each component after its export ([30bb8f7](https://github.com/charpente-ui/vue/commit/30bb8f7c43be374ac36273013baf54bac860bce7))
+* **core:** avoid crashing when process is undefined ([8061e76](https://github.com/charpente-ui/vue/commit/8061e76503cfdfb44da85d33fbc5a07be8f3fcff))
+* **field:** announce a group error once when items have their own field ([2d798ad](https://github.com/charpente-ui/vue/commit/2d798ad7faea09c5ad996727d7b058a669fc3391))
+* **field:** expose the validation state read-only ([59eee08](https://github.com/charpente-ui/vue/commit/59eee08be76622d8a33f1cbbdfeac17ffccbfd41))
+* **field:** keep the error when a form reset is cancelled ([270317c](https://github.com/charpente-ui/vue/commit/270317c1623bd3c9ce6dfbc30fd1cfe41d260a28))
+* **field:** keep the first choice in a rejected select or array checkbox ([287799c](https://github.com/charpente-ui/vue/commit/287799c89a726570cb9169683422530a001248e4))
+* **field:** keep the first input typed after a rejection ([8d2548b](https://github.com/charpente-ui/vue/commit/8d2548be9a2897cea67673fca3bb0971aab88023))
+* **field:** let a rule on a group item re-sync the group ([7e4b9cd](https://github.com/charpente-ui/vue/commit/7e4b9cd775bba4f5d7b74a2e902511691a1d13eb))
+* **field:** reference a shared supporting text id once ([602ff9f](https://github.com/charpente-ui/vue/commit/602ff9f3ca53b8f4735f8388b58dc42a87b4f29d))
+* **field:** stay invalid while any flagged control still is ([0d6c7ca](https://github.com/charpente-ui/vue/commit/0d6c7caf2863c900a9051d95317a4ec587a8578c))
+* **file:** write a file list the model holds at mount ([8a345f0](https://github.com/charpente-ui/vue/commit/8a345f003c88009e83d7ab2e67ec840310de1124))
+* **group:** keep the name off the fieldset ([77add1a](https://github.com/charpente-ui/vue/commit/77add1a3c2a9dbe4b373e291ac8c9389fd1ae9ac))
+* **label:** warn whenever a label is associated with no control ([ea776f8](https://github.com/charpente-ui/vue/commit/ea776f813b74a2d6427e049332498bda121d0a3f))
+* **select:** keep option keys unique and bind arrays to multiple ([308c8a2](https://github.com/charpente-ui/vue/commit/308c8a271ec493d2eab4a03e4bdfdf188414ede9))
+* **supporting-text:** announce validation messages politely ([d45c623](https://github.com/charpente-ui/vue/commit/d45c623e0f44e5586db98c5d51fa89e1c61cf896))
+
 ## [2.13.0](https://github.com/charpente-ui/vue/compare/v2.12.1...v2.13.0) (2026-11-20)
 
 ### Features
