@@ -123,7 +123,7 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
 
       - name: E2E
-        run: npm run test:e2e
+        run: npm run test:e2e:all
 
       - name: Upload the traces
         uses: actions/upload-artifact@v4

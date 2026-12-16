@@ -12,7 +12,7 @@ Vue 3.5+, TypeScript, Vite (ESM build, Vue externalized, declarations via `vite-
 
 ## Commands
 
-- `npm run dev` / `build` / `lint` / `npm run test` (unit) / `npm run test:e2e`
+- `npm run dev` / `build` / `lint` / `npm run test` (unit) / `npm run test:e2e` (Chromium, fast) / `npm run test:e2e:all` (Chromium, Firefox, WebKit — what CI runs)
 - `npm run test:coverage`: threshold 90% lines/functions/branches/statements, blocking.
 - `npx eslint --fix <file1> <file2>`: ALWAYS run it on modified files after code changes, not `npm run lint` on the whole project.
 - `npx vitest run src/components/__tests__/BaseButton.spec.ts`: run a single test file.
