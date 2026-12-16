@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { h } from 'vue';
 import type { Component } from 'vue';
@@ -15,6 +15,22 @@ import BaseRadioGroup from '../BaseRadioGroup.vue';
 import BaseSelect from '../BaseSelect.vue';
 import BaseSupportingText from '../BaseSupportingText.vue';
 import BaseTextarea from '../BaseTextarea.vue';
+
+// These tests mount labels that label nothing on purpose (detached, or beside a
+// group): the dev warning for that is right, and covered in devWarnings.spec.ts.
+beforeEach(() => {
+    const warn = console.warn.bind(console);
+
+    vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => {
+        if (!String(args[0]).startsWith('[Charpente] CLabel')) {
+            warn(...args);
+        }
+    });
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 // Every component renders one native element and hands it back under the same
 // name, so a ref on any of them reaches the DOM the same way. `el` is the

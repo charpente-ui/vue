@@ -1,9 +1,25 @@
 import { mount } from '@vue/test-utils';
 import { h } from 'vue';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import BaseLabel from '../BaseLabel.vue';
 import BaseField from '../BaseField.vue';
 import BaseInput from '../BaseInput.vue';
+
+// These tests mount labels that label nothing on purpose (detached, or beside a
+// group): the dev warning for that is right, and covered in devWarnings.spec.ts.
+beforeEach(() => {
+    const warn = console.warn.bind(console);
+
+    vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => {
+        if (!String(args[0]).startsWith('[Charpente] CLabel')) {
+            warn(...args);
+        }
+    });
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 describe('BaseLabel', () => {
     it('renders slot content', () => {

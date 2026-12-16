@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import BaseField from '../BaseField.vue';
 import BaseForm from '../BaseForm.vue';
 import BaseLabel from '../BaseLabel.vue';
@@ -13,6 +13,22 @@ import BaseCheckbox from '../BaseCheckbox.vue';
 import BaseRadio from '../BaseRadio.vue';
 import BaseCheckboxGroup from '../BaseCheckboxGroup.vue';
 import BaseRadioGroup from '../BaseRadioGroup.vue';
+
+// These tests mount labels that label nothing on purpose (detached, or beside a
+// group): the dev warning for that is right, and covered in devWarnings.spec.ts.
+beforeEach(() => {
+    const warn = console.warn.bind(console);
+
+    vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => {
+        if (!String(args[0]).startsWith('[Charpente] CLabel')) {
+            warn(...args);
+        }
+    });
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 describe('BaseField', () => {
     it('renders a div with slot content and attrs passthrough', () => {
