@@ -31,7 +31,9 @@ That is the whole setup. Everything below is a detail on top of it.
 - Sets `novalidate`, so the browser's own error bubbles never appear.
 - Blocks `submit` until the form is valid, focuses the first invalid control, and emits `invalid-submit` — the hook for
   an error summary or an analytics call.
-- Restores the pre-submit state on reset (`<button type="reset">` or `form.reset()`).
+
+Resetting the form (`<button type="reset">` or `form.reset()`) clears every message and invalid flag, with or without
+`validate`: each `CField` and group listens for the reset itself.
 
 Without `validate`, Charpente leaves validation to the browser, and you can bring your own validation library. The
 browser still validates on its own in that case, bubbles included: `validate` replaces them, it does not enable them.

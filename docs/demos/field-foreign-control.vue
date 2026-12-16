@@ -12,6 +12,6 @@ const date = ref('');
 
         <input :id="id" v-model="date" :aria-describedby="describedBy" type="date"/>
 
-        <CSupportingText>DD/MM/YYYY</CSupportingText>
+        <CSupportingText>Used only to check that you are of age.</CSupportingText>
     </CField>
 </template>
