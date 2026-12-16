@@ -4,6 +4,7 @@ import type { MockInstance } from 'vitest';
 import BaseCheckbox from '../BaseCheckbox.vue';
 import BaseCheckboxGroup from '../BaseCheckboxGroup.vue';
 import BaseField from '../BaseField.vue';
+import BaseInput from '../BaseInput.vue';
 import BaseLabel from '../BaseLabel.vue';
 import BaseRadio from '../BaseRadio.vue';
 import BaseRadioGroup from '../BaseRadioGroup.vue';
@@ -12,6 +13,7 @@ const components = {
     BaseCheckbox,
     BaseCheckboxGroup,
     BaseField,
+    BaseInput,
     BaseLabel,
     BaseRadio,
     BaseRadioGroup
@@ -88,10 +90,28 @@ describe('development warnings', () => {
             expect(charpenteWarnings()).toEqual([]);
         });
 
-        // Outside a group the field id always reaches the label, and a bare
-        // label is the app's own markup: nothing the library dropped.
-        it('stays silent outside a group', () => {
-            mount(BaseLabel);
+        // A CField around a whole group hands its id to no element: the group
+        // passes none to its items.
+        it('warns when a CField around a group gives the label nothing to label', () => {
+            mount({
+                components,
+                template: '<BaseField><BaseLabel>Size</BaseLabel><BaseRadioGroup><BaseRadio value="a"/></BaseRadioGroup></BaseField>'
+            }, {
+                attachTo: document.body
+            }).unmount();
+
+            expect(charpenteWarnings()).toEqual([
+                expect.stringContaining('CLabel is not associated with any control')
+            ]);
+        });
+
+        it('stays silent outside a group when the field pairs the label', () => {
+            mount({
+                components,
+                template: '<BaseField><BaseLabel>Name</BaseLabel><BaseInput/></BaseField>'
+            }, {
+                attachTo: document.body
+            }).unmount();
 
             expect(charpenteWarnings()).toEqual([]);
         });

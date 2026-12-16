@@ -78,7 +78,7 @@ itself a click target that focuses the control. Both come from `for` matching an
 [`CField`](/components/field) exists.
 
 ::: warning
-Never use `CLabel` to name a `<fieldset>`: see [Naming the group](/components/checkbox#naming-the-group). Inside a
-`CRadioGroup` or `CCheckboxGroup`, a `CLabel` that neither wraps its control, nor has a `for`, nor sits in an item's own
-`CField` labels nothing; a warning is logged in development.
+Never use `CLabel` to name a `<fieldset>`: see [Naming the group](/components/checkbox#naming-the-group). A `CLabel`
+that neither wraps its control, nor has a `for` naming one, nor sits in a `CField` next to one labels nothing — inside a
+group, or in a `CField` wrapping a whole group; a warning is logged in development.
 :::
