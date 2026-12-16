@@ -1,10 +1,17 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 import vue from '@vitejs/plugin-vue';
+import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
     plugins: [
         vue()
     ],
+    resolve: {
+        alias: {
+            // The documentation demos import the package by name, as the docs site does.
+            '@charpente-ui/vue': fileURLToPath(new URL('./src/index.ts', import.meta.url))
+        }
+    },
     test: {
         watch: false,
         environment: 'jsdom',
