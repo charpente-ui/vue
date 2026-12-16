@@ -38,10 +38,15 @@ const rootAttrs = computed(() => {
     return rest;
 });
 
+// One CField per group item: the group already flags the fieldset, so the item's
+// control is not flagged a second time. The field keeps its own state for its slot,
+// its exposed refs and a validation text written inside it.
+const controlInvalid = parentField?.groupItem ? computed(() => false) : invalidated;
+
 provide(fieldKey, {
     id: fieldId,
     describedBy,
-    invalid: invalidated,
+    invalid: controlInvalid,
     validationMessage,
     registerSupportingText,
     unregisterSupportingText,

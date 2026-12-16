@@ -361,6 +361,41 @@ describe('BaseField', () => {
         wrapper.unmount();
     });
 
+    it('flags the group, not its items, when each item has its own field', async () => {
+        const wrapper = mount({
+            components: {
+                BaseForm,
+                BaseField,
+                BaseRadio,
+                BaseRadioGroup
+            },
+            template: `
+                <BaseForm validate>
+                    <BaseRadioGroup legend="Delivery">
+                        <BaseField v-slot="{ invalid }">
+                            <BaseRadio value="standard" required/>
+                            <span class="state">{{ invalid }}</span>
+                        </BaseField>
+                        <BaseField>
+                            <BaseRadio value="express" required/>
+                        </BaseField>
+                    </BaseRadioGroup>
+                </BaseForm>
+            `
+        });
+
+        await wrapper.find('form').trigger('submit');
+
+        expect(wrapper.find('fieldset').attributes('aria-invalid')).toBe('true');
+        expect(wrapper.find('.state').text()).toBe('true');
+
+        for (const radio of wrapper.findAll('input')) {
+            expect(radio.attributes('aria-invalid')).toBeUndefined();
+        }
+
+        wrapper.unmount();
+    });
+
     describe('with several controls', () => {
         function mountRange() {
             return mount({

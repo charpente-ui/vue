@@ -297,7 +297,8 @@ export function useFieldGroup(fieldsetRef: Readonly<Ref<HTMLElement | null>>) {
         ...field,
         id: noId,
         describedBy: computed(() => undefined) as ComputedRef<string | undefined>,
-        invalid: computed(() => false)
+        invalid: computed(() => false),
+        groupItem: true
     };
 
     return {

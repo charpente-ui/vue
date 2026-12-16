@@ -26,6 +26,8 @@ export interface FieldContext {
     // Custom validity is set by JS after the events the field listens to have
     // already fired, so a control that owns a rule reports its new state here.
     syncValidity: (control: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => void
+    // Set on the context a group hands its items: the group announces the error.
+    groupItem?: true
 }
 
 export const fieldKey: InjectionKey<FieldContext | null> = Symbol('CField');
