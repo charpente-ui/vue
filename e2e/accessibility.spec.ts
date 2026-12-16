@@ -59,3 +59,49 @@ test('a rejected form has no accessibility violation', async ({ page }) => {
 
     expect(violations).toEqual([]);
 });
+
+test('the scenarios have no accessibility violation', async ({ page }) => {
+    await page.getByRole('button', { name: 'Scenarios' }).click();
+
+    const { violations } = await scan(page);
+
+    expect(violations).toEqual([]);
+});
+
+// Every self-wired group, standalone field and native control of the
+// scenarios, rejected at once: the error wiring of each must hold.
+test('the rejected scenarios have no accessibility violation', async ({ page }) => {
+    await page.getByRole('button', { name: 'Scenarios' }).click();
+
+    for (const name of [
+        'Check precedence',
+        'Send the note',
+        'Save the perks',
+        'Book the seat',
+        'Ship',
+        'Upload the avatar',
+        'Send the entry',
+        'Check the slot'
+    ]) {
+        await page.getByRole('button', { name,
+            exact: true }).click();
+    }
+
+    await expect(page.locator('[aria-invalid="true"]')).not.toHaveCount(0);
+
+    const { violations } = await scan(page);
+
+    expect(violations).toEqual([]);
+});
+
+test('the rejected self-wired groups have no accessibility violation', async ({ page }) => {
+    await page.getByRole('button', { name: 'Composition' }).click();
+    await page.getByRole('button', { name: 'Validate the plan' }).click();
+    await page.getByRole('button', { name: 'Validate the tags' }).click();
+
+    await expect(page.locator('fieldset[aria-invalid="true"]')).toHaveCount(2);
+
+    const { violations } = await scan(page);
+
+    expect(violations).toEqual([]);
+});

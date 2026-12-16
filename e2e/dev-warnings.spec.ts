@@ -18,3 +18,28 @@ test('the playground trips no development warning', async ({ page }) => {
 
     expect(warnings).toEqual([]);
 });
+
+test('the scenarios trip no development warning until the misuse examples mount', async ({ page }) => {
+    const warnings: string[] = [];
+
+    page.on('console', (message) => {
+        if (message.text().startsWith('[Charpente]')) {
+            warnings.push(message.text());
+        }
+    });
+
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Scenarios' }).click();
+    await expect(page.getByRole('heading', { name: 'Development warnings' })).toBeVisible();
+
+    expect(warnings).toEqual([]);
+
+    await page.getByRole('button', { name: 'Mount the misuse examples' }).click();
+    await expect(page.getByRole('group', { name: 'Unlinked label' })).toBeVisible();
+
+    // One warning per misuse, each naming what to do instead.
+    await expect.poll(() => warnings.length).toBe(3);
+    expect(warnings.some((text) => text.includes('CRadio inside a CRadioGroup ignores its own v-model'))).toBe(true);
+    expect(warnings.some((text) => text.includes('CCheckbox inside a CCheckboxGroup ignores its own v-model'))).toBe(true);
+    expect(warnings.some((text) => text.includes('CLabel inside a CRadioGroup or CCheckboxGroup is not associated'))).toBe(true);
+});

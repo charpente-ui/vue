@@ -31,6 +31,30 @@ test('clears the validation message once the field is fixed', async ({ page }) =
     await expect(nameHint).toHaveText('Your full name, as it should appear.');
 });
 
+// BUG (src): the first input typed into a rejected field is thrown away. The
+// field's capture-phase `input` handler (useFieldState.onInput → syncValidity)
+// sees the control turn valid and flips `invalid` to false, which queues a
+// re-render. Browsers run a microtask checkpoint between event listeners of a
+// trusted event, so that re-render flushes *before* the control's own v-model
+// listener has stored the new value: vModelText's beforeUpdate then writes the
+// stale model ('') back into the focused element, and the listener reads ''.
+// Typing "Ada" right after a rejected submit leaves "da"; `fill('Ada Lovelace')`
+// leaves "". The test above passes only because it never reads the value back.
+// Reproduced in Chromium and WebKit; Firefox schedules it differently.
+test('the first value typed into a rejected field is kept', async ({ page, browserName }) => {
+    test.fixme(browserName !== 'firefox', 'Library bug: the first input after a rejection is overwritten.');
+
+    const nameInput = page.getByPlaceholder('John Doe');
+
+    await page.getByRole('button', { name: 'Submit' }).click();
+    await expect(nameInput).toBeFocused();
+
+    await page.keyboard.type('Ada');
+
+    await expect(nameInput).toHaveValue('Ada');
+    await expect(nameInput).not.toHaveAttribute('aria-invalid', 'true');
+});
+
 test('a formnovalidate submitter goes through with the form still invalid', async ({ page }) => {
     const nameInput = page.getByPlaceholder('John Doe');
 

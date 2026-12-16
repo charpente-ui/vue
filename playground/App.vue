@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, defineComponent, h, ref } from 'vue';
 import { CButton,
     CCheckbox,
     CCheckboxGroup,
@@ -144,11 +144,138 @@ function resetForm() {
     submitted.value = null;
 }
 
+// ---------------------------------------------------------------------------
+// Scenarios tab: one example per documented behaviour the first two tabs don't
+// render, so the e2e suite can drive each of them in a real browser. Mounted
+// with `v-if`, so none of it exists until the tab is opened.
+// ---------------------------------------------------------------------------
+
+// A stand-in for a router link: a component, not a tag, that renders an <a>.
+const FakeLink = defineComponent({
+    name: 'FakeLink',
+    setup(_, { slots }) {
+        return () => h('a', { href: '#component-link' }, slots.default?.());
+    }
+});
+
+const componentButton = ref<{ el: HTMLElement | SVGElement | null } | null>(null);
+const componentButtonTag = computed(() => componentButton.value?.el?.tagName.toLowerCase() ?? '');
+const buttonClicks = ref(0);
+const buttonSubmits = ref(0);
+
+const exposedLabel = ref<{ el: HTMLLabelElement | null } | null>(null);
+const exposedLabelTag = computed(() => exposedLabel.value?.el?.tagName.toLowerCase() ?? '');
+
+const focusTarget = ref<{ el: HTMLInputElement | null } | null>(null);
+
+const noteTrim = ref('');
+const noteLazy = ref('');
+const noteNumber = ref<string | number>('');
+const noteRequired = ref('');
+const noteSent = ref(false);
+
+function noSpam(value: string | number | undefined) {
+    return String(value ?? '').includes('spam') ? 'No spam, please.' : '';
+}
+
+const exposedText = ref<{ el: HTMLElement | SVGElement | null } | null>(null);
+const exposedTextTag = computed(() => exposedText.value?.el?.tagName.toLowerCase() ?? '');
+const showExtraHint = ref(true);
+const showOnlyHint = ref(true);
+
+const switchOn = ref(false);
+const standaloneList = ref<string[]>([]);
+
+const perks = ref<string[]>([]);
+const perksSaved = ref(false);
+const perksGroup = ref<{ invalid: boolean,
+    message: string } | null>(null);
+
+function atMostTwo(value: boolean | unknown[] | undefined) {
+    return Array.isArray(value) && value.length > 2 ? 'Pick two perks at most.' : '';
+}
+
+const wholeDisabled = ref<string[]>([
+    'a'
+]);
+const partlyDisabled = ref<string[]>([
+    'a'
+]);
+const wrappedGroup = ref<string[]>([]);
+const itemHinted = ref<string[]>([]);
+
+const size = ref('m');
+const seat = ref('');
+const seatBooked = ref(false);
+const disabledSize = ref('s');
+const partlyDisabledSize = ref('s');
+
+// The group's model is shared, so a rule on one item sees the whole selection.
+function noMiddle(value: unknown) {
+    return value === 'middle' ? 'The middle seats are taken.' : '';
+}
+
+const objectPlans = [
+    { id: 1,
+        label: 'Basic' },
+    { id: 2,
+        label: 'Team' }
+];
+const pickedPlan = ref<typeof objectPlans[number] | null>(null);
+
+const country = ref('');
+const countrySaved = ref(false);
+
+function noMars(value: string | number | (string | number)[] | undefined) {
+    return value === 'mars' ? 'Mars is not served yet.' : '';
+}
+
+const reorderOptions = ref<SelectOptionItem[]>([
+    'apple',
+    'banana',
+    'cherry'
+]);
+const reorderPick = ref('banana');
+
+function reverseOptions() {
+    reorderOptions.value = [
+        ...reorderOptions.value
+    ].reverse();
+}
+
+function dropFirstOption() {
+    reorderOptions.value = reorderOptions.value.filter((option) => option !== 'apple');
+}
+
+const files = ref<FileList | null>(null);
+const avatar = ref<FileList | null>(null);
+const avatarSaved = ref(false);
+
+function maxTenBytes(value: FileList | null | undefined) {
+    return value && Array.from(value).some((item) => item.size > 10) ? 'Ten bytes at most.' : '';
+}
+
+const formSubmits = ref(0);
+const formRefusals = ref(0);
+const nativeSubmits = ref(0);
+const novalidateSubmits = ref(0);
+const exposedForm = ref<{ el: HTMLFormElement | null } | null>(null);
+
+const messageField = ref<{ invalid: boolean,
+    message: string } | null>(null);
+
+const showMisuse = ref(false);
+const misuseRadio = ref('');
+const misuseChecks = ref<string[]>([]);
+const misuseCheck = ref(false);
+
 const tabs = [
     { id: 'primitives',
         label: 'Primitives' },
     { id: 'composition',
-        label: 'Composition' }
+        label: 'Composition' },
+    { id: 'scenarios',
+        label: 'Scenarios' }
 ] as const;
 const activeTab = ref<typeof tabs[number]['id']>('primitives');
 </script>
@@ -881,6 +1008,422 @@ const activeTab = ref<typeof tabs[number]['id']>('primitives');
                             <CButton type="submit">Book</CButton>
                         </div>
                     </CForm>
+                </div>
+            </section>
+        </main>
+
+        <main v-if="activeTab === 'scenarios'" class="sections">
+            <p class="doc">
+                One example per documented behaviour the other tabs don't show, kept bare on purpose: this tab is
+                what the end-to-end suite drives.
+            </p>
+
+            <section class="card" data-testid="sc-button">
+                <h2>CButton — types and components</h2>
+                <div class="example">
+                    <CForm class="row" @submit="buttonSubmits++">
+                        <CButton @click="buttonClicks++">Plain button</CButton>
+                        <CButton type="submit">Explicit submit</CButton>
+                        <CButton type="reset">Explicit reset</CButton>
+                        <CInput aria-label="Cleared by reset"/>
+                    </CForm>
+                    <div class="row">
+                        <CButton ref="componentButton" :as="FakeLink">Component link</CButton>
+                        <CButton as="span" data-testid="span-button">Span button</CButton>
+                    </div>
+                    <p class="value">Clicks: <code data-testid="button-clicks">{{ buttonClicks }}</code></p>
+                    <p class="value">Submits: <code data-testid="button-submits">{{ buttonSubmits }}</code></p>
+                    <p class="value">
+                        Component el: <code data-testid="component-button-tag">{{ componentButtonTag }}</code>
+                    </p>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-label">
+                <h2>CLabel — for, wrapping and el</h2>
+                <div class="example">
+                    <CField class="field">
+                        <CLabel for="sc-label-target">Explicit for wins</CLabel>
+                        <CInput aria-label="Field control"/>
+                    </CField>
+                    <input id="sc-label-target" placeholder="Explicit target"/>
+                    <CField class="field">
+                        <CLabel for="">Empty for falls back</CLabel>
+                        <CInput/>
+                    </CField>
+                    <CLabel ref="exposedLabel" class="field">
+                        Wrapping label
+                        <CInput placeholder="Wrapped control"/>
+                    </CLabel>
+                    <p class="value">Label el: <code data-testid="label-tag">{{ exposedLabelTag }}</code></p>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-input">
+                <h2>CInput — precedence and el</h2>
+                <div class="example">
+                    <CField id="sc-explicit-field" class="field" data-testid="explicit-field">
+                        <CLabel>Field with an explicit id</CLabel>
+                        <CInput/>
+                    </CField>
+                    <CField class="field">
+                        <CLabel for="sc-own-id">Control with its own id</CLabel>
+                        <CInput id="sc-own-id"/>
+                    </CField>
+                    <CField class="field">
+                        <CLabel>Own description</CLabel>
+                        <CInput aria-describedby="sc-external-hint"/>
+                        <CSupportingText>Field hint, not referenced.</CSupportingText>
+                    </CField>
+                    <p id="sc-external-hint" class="value">External hint.</p>
+                    <CForm validate>
+                        <CField class="field">
+                            <CLabel>Forced valid</CLabel>
+                            <CInput required aria-invalid="false"/>
+                        </CField>
+                        <CField class="field">
+                            <CLabel>Conditional flag</CLabel>
+                            <CInput required :aria-invalid="undefined"/>
+                        </CField>
+                        <CButton type="submit">Check precedence</CButton>
+                    </CForm>
+                    <div class="row">
+                        <CInput ref="focusTarget" aria-label="Focus target"/>
+                        <CButton @click="focusTarget?.el?.focus()">Focus through the ref</CButton>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-textarea">
+                <h2>CTextarea — modifiers and validation</h2>
+                <div class="example">
+                    <CField class="field">
+                        <CLabel>Trimmed note</CLabel>
+                        <CTextarea v-model.trim="noteTrim"/>
+                    </CField>
+                    <CField class="field">
+                        <CLabel>Lazy note</CLabel>
+                        <CTextarea v-model.lazy="noteLazy"/>
+                    </CField>
+                    <CField class="field">
+                        <CLabel>Numeric note</CLabel>
+                        <CTextarea v-model.number="noteNumber"/>
+                    </CField>
+                    <p class="value">Trimmed: <code data-testid="note-trim">[{{ noteTrim }}]</code></p>
+                    <p class="value">Lazy: <code data-testid="note-lazy">{{ noteLazy }}</code></p>
+                    <p class="value">
+                        Numeric: <code data-testid="note-number">{{ noteNumber }} ({{ typeof noteNumber }})</code>
+                    </p>
+                    <CForm validate @submit="noteSent = true">
+                        <CField class="field">
+                            <CLabel>Required note</CLabel>
+                            <CTextarea v-model="noteRequired" required :rule="noSpam"/>
+                            <CSupportingText validation class="value">Anything but spam.</CSupportingText>
+                        </CField>
+                        <CButton type="submit">Send the note</CButton>
+                    </CForm>
+                    <p class="value">Sent: <code data-testid="note-sent">{{ noteSent }}</code></p>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-text">
+                <h2>CSupportingText — ids, live regions and el</h2>
+                <div class="example">
+                    <CSupportingText data-testid="standalone-text">Standalone hint.</CSupportingText>
+                    <CSupportingText validation data-testid="lone-validation-text">
+                        Lone validation text.
+                    </CSupportingText>
+                    <CField class="field">
+                        <CLabel>Described control</CLabel>
+                        <CInput/>
+                        <CSupportingText id="sc-own-text-id">Own id hint.</CSupportingText>
+                        <CSupportingText validation aria-live="assertive" data-testid="assertive-text">
+                            Assertive hint.
+                        </CSupportingText>
+                        <CSupportingText v-if="showExtraHint" data-testid="extra-hint">Removable hint.</CSupportingText>
+                    </CField>
+                    <CField class="field">
+                        <CLabel>Single hint control</CLabel>
+                        <CInput/>
+                        <CSupportingText v-if="showOnlyHint" ref="exposedText" as="span">Only hint.</CSupportingText>
+                    </CField>
+                    <div class="row">
+                        <CButton @click="showExtraHint = !showExtraHint">Toggle the removable hint</CButton>
+                        <CButton @click="showOnlyHint = !showOnlyHint">Toggle the only hint</CButton>
+                    </div>
+                    <p class="value">Text el: <code data-testid="text-tag">{{ exposedTextTag }}</code></p>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-checkbox">
+                <h2>CCheckbox — switch and array model</h2>
+                <div class="example">
+                    <CField class="check-row">
+                        <CCheckbox v-model="switchOn" role="switch"/>
+                        <CLabel>Notifications</CLabel>
+                    </CField>
+                    <CField v-for="opt in ['x', 'y']" :key="opt" class="check-row">
+                        <CCheckbox v-model="standaloneList" :value="opt"/>
+                        <CLabel>Standalone {{ opt }}</CLabel>
+                    </CField>
+                    <p class="value">Switch: <code data-testid="switch-value">{{ switchOn }}</code></p>
+                    <p class="value">List: <code data-testid="standalone-list">{{ standaloneList }}</code></p>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-checkbox-group">
+                <h2>CCheckboxGroup — limits, names, disabled and wiring</h2>
+                <div class="example">
+                    <CForm validate @submit="perksSaved = true">
+                        <CCheckboxGroup ref="perksGroup" v-model="perks" name="perks" legend="Perks">
+                            <CField class="check-row">
+                                <CCheckbox value="gym" :rule="atMostTwo"/>
+                                <CLabel>Gym</CLabel>
+                            </CField>
+                            <CField class="check-row">
+                                <CCheckbox value="transit"/>
+                                <CLabel>Transit</CLabel>
+                            </CField>
+                            <CField class="check-row">
+                                <CCheckbox value="lunch" name="meal"/>
+                                <CLabel>Lunch</CLabel>
+                            </CField>
+                            <CSupportingText validation class="value">Two at most.</CSupportingText>
+                        </CCheckboxGroup>
+                        <CButton type="submit">Save the perks</CButton>
+                    </CForm>
+                    <p class="value">Perks: <code data-testid="perks-value">{{ perks }}</code></p>
+                    <p class="value">Saved: <code data-testid="perks-saved">{{ perksSaved }}</code></p>
+                    <p class="value">
+                        Exposed: <code data-testid="perks-exposed">{{ perksGroup?.invalid }} / {{ perksGroup?.message }}</code>
+                    </p>
+
+                    <CCheckboxGroup v-model="wholeDisabled" disabled legend="Disabled group">
+                        <CField v-for="opt in ['a', 'b']" :key="opt" class="check-row">
+                            <CCheckbox :value="opt"/>
+                            <CLabel>Whole {{ opt }}</CLabel>
+                        </CField>
+                    </CCheckboxGroup>
+                    <CCheckboxGroup v-model="partlyDisabled" legend="Disabled item">
+                        <CField class="check-row">
+                            <CCheckbox value="a"/>
+                            <CLabel>Partly a</CLabel>
+                        </CField>
+                        <CField class="check-row">
+                            <CCheckbox value="b" disabled/>
+                            <CLabel>Partly b</CLabel>
+                        </CField>
+                    </CCheckboxGroup>
+                    <p class="value">Partly: <code data-testid="partly-value">{{ partlyDisabled }}</code></p>
+
+                    <CField class="field">
+                        <CCheckboxGroup v-model="wrappedGroup" legend="Wrapped group">
+                            <CLabel class="check-row"><CCheckbox value="x"/> Ex</CLabel>
+                            <CLabel class="check-row"><CCheckbox value="y"/> Why</CLabel>
+                        </CCheckboxGroup>
+                        <CSupportingText class="value">Hint owned by the outer field.</CSupportingText>
+                    </CField>
+
+                    <CCheckboxGroup v-model="itemHinted" legend="Item hints">
+                        <CField class="check-row">
+                            <CCheckbox value="pro"/>
+                            <CLabel>Pro</CLabel>
+                            <CSupportingText as="span" class="value">Billed yearly.</CSupportingText>
+                        </CField>
+                    </CCheckboxGroup>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-radio">
+                <h2>CRadio — names, keyboard, rules and values</h2>
+                <div class="example">
+                    <CButton>Before the sizes</CButton>
+                    <CRadioGroup v-model="size" legend="Size">
+                        <CField v-for="opt in ['s', 'm', 'l']" :key="opt" class="check-row">
+                            <CRadio :value="opt"/>
+                            <CLabel>Size {{ opt.toUpperCase() }}</CLabel>
+                        </CField>
+                    </CRadioGroup>
+                    <p class="value">Size: <code data-testid="size-value">{{ size }}</code></p>
+
+                    <CForm validate @submit="seatBooked = true">
+                        <CRadioGroup v-model="seat" name="seat" legend="Seat">
+                            <CLabel class="check-row"><CRadio value="window" required :rule="noMiddle"/> Window</CLabel>
+                            <CLabel class="check-row"><CRadio value="middle" required/> Middle</CLabel>
+                            <CSupportingText validation class="value">Choose a seat, then submit.</CSupportingText>
+                        </CRadioGroup>
+                        <CButton type="submit">Book the seat</CButton>
+                    </CForm>
+                    <p class="value">Booked: <code data-testid="seat-booked">{{ seatBooked }}</code></p>
+
+                    <CRadioGroup v-model="disabledSize" disabled legend="Disabled sizes">
+                        <CField v-for="opt in ['s', 'm']" :key="opt" class="check-row">
+                            <CRadio :value="opt"/>
+                            <CLabel>Locked {{ opt.toUpperCase() }}</CLabel>
+                        </CField>
+                    </CRadioGroup>
+                    <CRadioGroup v-model="partlyDisabledSize" legend="Partly disabled sizes">
+                        <CField class="check-row">
+                            <CRadio value="s"/>
+                            <CLabel>Open S</CLabel>
+                        </CField>
+                        <CField class="check-row">
+                            <CRadio value="m" disabled/>
+                            <CLabel>Sold-out M</CLabel>
+                        </CField>
+                        <CField class="check-row">
+                            <CRadio value="l"/>
+                            <CLabel>Open L</CLabel>
+                        </CField>
+                    </CRadioGroup>
+                    <p class="value">
+                        Partly: <code data-testid="partly-size-value">{{ partlyDisabledSize }}</code>
+                    </p>
+
+                    <fieldset>
+                        <legend>Object plans</legend>
+                        <CField v-for="plan in objectPlans" :key="plan.id" class="check-row">
+                            <CRadio v-model="pickedPlan" :value="plan" name="sc-plan-object"/>
+                            <CLabel>{{ plan.label }}</CLabel>
+                        </CField>
+                    </fieldset>
+                    <p class="value">Plan id: <code data-testid="plan-value">{{ pickedPlan?.id ?? 'none' }}</code></p>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-select">
+                <h2>CSelect — validation, runtime options and unbound multiple</h2>
+                <div class="example">
+                    <CForm validate @submit="countrySaved = true">
+                        <CField class="field">
+                            <CLabel>Destination</CLabel>
+                            <CSelect v-model="country" required :rule="noMars">
+                                <option value="">Choose…</option>
+                                <option value="fr">France</option>
+                                <option value="mars">Mars</option>
+                            </CSelect>
+                            <CSupportingText validation class="value">Where to ship.</CSupportingText>
+                        </CField>
+                        <CButton type="submit">Ship</CButton>
+                    </CForm>
+                    <p class="value">Shipped: <code data-testid="country-saved">{{ countrySaved }}</code></p>
+
+                    <CField class="field">
+                        <CLabel>Reordered fruit</CLabel>
+                        <CSelect v-model="reorderPick" :options="reorderOptions"/>
+                    </CField>
+                    <div class="row">
+                        <CButton @click="reverseOptions">Reverse the options</CButton>
+                        <CButton @click="dropFirstOption">Drop the apple</CButton>
+                        <CButton @click="reorderPick = 'cherry'">Pick cherry by code</CButton>
+                    </div>
+                    <p class="value">Reordered: <code data-testid="reorder-value">{{ reorderPick }}</code></p>
+
+                    <CField class="field">
+                        <CLabel>Unbound multiple</CLabel>
+                        <CSelect multiple :options="['red', 'green', 'blue']"/>
+                    </CField>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-file">
+                <h2>CFile — multiple, accept and validation</h2>
+                <div class="example">
+                    <CField class="field">
+                        <CLabel>Attachments</CLabel>
+                        <CFile v-model="files" multiple accept=".txt"/>
+                    </CField>
+                    <p class="value">
+                        Attachments: <code data-testid="files-value">{{ files ? Array.from(files, (item) => item.name).join(', ') : 'none' }}</code>
+                    </p>
+                    <CForm validate @submit="avatarSaved = true">
+                        <CField class="field">
+                            <CLabel>Avatar</CLabel>
+                            <CFile v-model="avatar" required :rule="maxTenBytes"/>
+                            <CSupportingText validation class="value">A tiny file.</CSupportingText>
+                        </CField>
+                        <CButton type="submit">Upload the avatar</CButton>
+                    </CForm>
+                    <p class="value">Uploaded: <code data-testid="avatar-saved">{{ avatarSaved }}</code></p>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-form">
+                <h2>CForm — ids, events, novalidate and el</h2>
+                <div class="example">
+                    <CForm id="sc-explicit-form" ref="exposedForm" validate @submit="formSubmits++"
+                           @invalid-submit="formRefusals++">
+                        <CField class="field">
+                            <CLabel>Required entry</CLabel>
+                            <CInput required/>
+                        </CField>
+                        <CButton type="submit">Send the entry</CButton>
+                    </CForm>
+                    <div class="row">
+                        <CButton @click="exposedForm?.el?.requestSubmit()">Submit through the ref</CButton>
+                        <CButton @click="exposedForm?.el?.reset()">Reset through the ref</CButton>
+                    </div>
+                    <p class="value">Submits: <code data-testid="form-submits">{{ formSubmits }}</code></p>
+                    <p class="value">Refusals: <code data-testid="form-refusals">{{ formRefusals }}</code></p>
+
+                    <CForm data-testid="native-form" @submit="nativeSubmits++">
+                        <CField class="field">
+                            <CLabel>Natively required</CLabel>
+                            <CInput required/>
+                        </CField>
+                        <CButton type="submit">Send natively</CButton>
+                    </CForm>
+                    <p class="value">Native submits: <code data-testid="native-submits">{{ nativeSubmits }}</code></p>
+
+                    <CForm data-testid="novalidate-form" novalidate @submit="novalidateSubmits++">
+                        <CField class="field">
+                            <CLabel>Unchecked entry</CLabel>
+                            <CInput required/>
+                        </CField>
+                        <CButton type="submit">Send unchecked</CButton>
+                    </CForm>
+                    <p class="value">
+                        Unchecked submits: <code data-testid="novalidate-submits">{{ novalidateSubmits }}</code>
+                    </p>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-field">
+                <h2>CField — slot message, exposed state and foreign widgets</h2>
+                <div class="example">
+                    <CForm validate>
+                        <CField ref="messageField" v-slot="{ invalid, message }" class="field">
+                            <CLabel>Slot-driven</CLabel>
+                            <CInput required/>
+                            <div contenteditable="true" role="textbox" aria-label="Rich text" class="value"/>
+                            <p class="value">
+                                Slot: <code data-testid="slot-state">{{ invalid }} / {{ message }}</code>
+                            </p>
+                        </CField>
+                        <CButton type="submit">Check the slot</CButton>
+                    </CForm>
+                    <p class="value">
+                        Exposed: <code data-testid="field-exposed">{{ messageField?.invalid }} / {{ messageField?.message }}</code>
+                    </p>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-warnings">
+                <h2>Development warnings</h2>
+                <div class="example">
+                    <CButton @click="showMisuse = !showMisuse">Mount the misuse examples</CButton>
+                    <template v-if="showMisuse">
+                        <CRadioGroup v-model="misuseRadio" legend="Misused radios">
+                            <CLabel><CRadio v-model="misuseRadio" value="a"/> Radio with its own model</CLabel>
+                        </CRadioGroup>
+                        <CCheckboxGroup v-model="misuseChecks" legend="Misused checkboxes">
+                            <CLabel><CCheckbox v-model="misuseCheck" value="a"/> Checkbox with its own model</CLabel>
+                        </CCheckboxGroup>
+                        <CRadioGroup legend="Unlinked label">
+                            <CRadio value="z" aria-label="Zed"/>
+                            <CLabel>Zed</CLabel>
+                        </CRadioGroup>
+                    </template>
                 </div>
             </section>
         </main>
