@@ -1,62 +1,38 @@
 # Charpente UI
 
-[![Version](https://flat.badgen.net/npm/v/@charpente-ui/vue)](https://www.npmjs.com/package/@charpente-ui/vue)
-[![Downloads](https://flat.badgen.net/npm/dt/@charpente-ui/vue)](https://www.npmjs.com/package/@charpente-ui/vue)
-[![License](https://flat.badgen.net/npm/license/@charpente-ui/vue)](https://www.npmjs.com/package/@charpente-ui/vue)
-
-A logic-first, headless UI library for Vue 3. The logic you need, without the CSS you don't.
+[![npm version](https://img.shields.io/npm/v/@charpente-ui/vue?style=flat-square)](https://www.npmjs.com/package/@charpente-ui/vue)
+[![npm downloads](https://img.shields.io/npm/dm/@charpente-ui/vue?style=flat-square)](https://www.npmjs.com/package/@charpente-ui/vue)
+[![License](https://img.shields.io/npm/l/@charpente-ui/vue?style=flat-square)](https://github.com/charpente-ui/vue/blob/main/LICENSE.md)
+[![Docs](https://img.shields.io/badge/docs-charpente.frontfactory.dev-blue?style=flat-square)](https://charpente.frontfactory.dev/guide/introduction)
 
 <p align="center">
   <img src=".github/banner.svg" alt="Charpente UI"/>
 </p>
 
-## Documentation
+Headless, unstyled Vue 3 components for accessible forms. Charpente provides the frame — HTML structure, `v-model`,
+`for`/`id` wiring and native validation — and you bring the paint: Tailwind, CSS Modules or plain CSS.
 
-**[charpente.frontfactory.dev](https://charpente.frontfactory.dev)** — guides, API reference and a live demo for every
-component.
+- **Zero CSS.** Nothing to override: every class you pass lands on the native element.
+- **Native HTML.** `type`, `placeholder`, `required` and every other attribute pass straight through.
+- **Wired for you.** Labels, hints and error messages are linked to their control with generated, SSR-safe ids.
+- **Native validation.** Browser-localized messages, custom rules and async checks, without a validation library.
+- **Smart models.** Checkbox arrays, indeterminate state, shared radio names and file lists work with `v-model`.
 
-## Philosophy: don't reinvent the wheel
-
-Most UI libraries are bloated because they try to impose a visual style. **Charpente UI** is headless: it provides the
-"chassis" _(HTML structure and complex input logic)_ and you bring the "paint" _(Tailwind, CSS Modules, or Styled
-Components)_.
-
-* **Zero Style:** No CSS included. Total freedom for your UI.
-* **Transparent Wrapper:** We don't hide native HTML. Attributes like `type`, `placeholder` or `required` work exactly
-  like standard HTML via attribute inheritance.
-* **Smart Logic:** Checkbox arrays, shared radio `name`s, `for`/`id` wiring and native validation are handled for you.
-
-## Requirements
-
-| Requirement | Constraint                                                                         |
-|-------------|------------------------------------------------------------------------------------|
-| Vue         | **3.5 or newer** — the library builds its ids on Vue's own `useId()`, added in 3.5 |
-| Node        | **22 or newer** — declared in `engines`, so it is checked when you install         |
-| Modules     | **ESM only** — a single `import` entry, no CommonJS build                          |
-
-On an older Vue, npm stops the install with an `ERESOLVE` conflict while pnpm and yarn only warn — and forcing past that
-warning surfaces as `useId is not a function` at mount. See
-[Requirements](https://charpente.frontfactory.dev/guide/introduction#requirements).
-
-## Installing
+## Installation
 
 ```shell
 npm install @charpente-ui/vue
 ```
 
-## Playground
+| Requirement | Constraint                                                                         |
+|-------------|------------------------------------------------------------------------------------|
+| Vue         | **3.5 or newer**: ids are built on Vue's own `useId()`                             |
+| Modules     | **ESM only**: a single `import` entry, no CommonJS build                           |
+| Node        | **22.22.2 or newer**, declared in `engines`: pnpm refuses an older Node, npm warns |
 
-Try it live on StackBlitz — no installation required:
+See [Requirements](https://charpente.frontfactory.dev/guide/introduction#requirements) for what happens on an older Vue.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/~/github.com/charpente-ui/vue)
-
-Or run it locally:
-
-```shell
-npm run dev
-```
-
-## Usage
+## Quick start
 
 ```vue
 <script setup>
@@ -73,52 +49,63 @@ npm run dev
 <template>
     <CForm validate @submit="onSubmit">
         <CField class="form-group">
-            <CLabel>Email Address</CLabel>
-
-            <CInput v-model="email" type="email" placeholder="hello@world.com" required
-                    class="my-custom-input-style"/>
-
+            <CLabel>Email address</CLabel>
+            <CInput v-model="email" type="email" required class="input"/>
             <CSupportingText validation>We never share your email.</CSupportingText>
         </CField>
 
-        <CButton type="submit" class="btn-primary">
-            Subscribe
-        </CButton>
+        <CButton type="submit" class="btn-primary">Subscribe</CButton>
     </CForm>
 </template>
 ```
 
-No `for`/`id` wiring, no validation library: the label, the hint and the browser-localized error messages are linked and
-accessible automatically — and every class lands on the native element, ready for your CSS.
+The label, the hint and the browser's error message are linked to the input, and the page does not reload on submit.
 
-[Getting started →](https://charpente.frontfactory.dev/guide/getting-started)
+[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/~/github.com/charpente-ui/vue)
 
 ## Components
 
-| Name           | Core Logic                                                                       | Tag               | Status                                                     |
-|----------------|----------------------------------------------------------------------------------|-------------------|------------------------------------------------------------|
-| Button         | **Polymorphic:** Switches tags _(a, button, etc...)_ while keeping logic.        | `CButton`         | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| Checkbox       | **Smart Toggle:** Handles array state, booleans, and indeterminate natively.     | `CCheckbox`       | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| CheckboxGroup  | **Group:** Shared v-model and opt-in name across checkboxes inside a fieldset.   | `CCheckboxGroup`  | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| Field          | **Wrapper:** Auto-links a label and an input via a shared generated id.          | `CField`          | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| File           | **File Input:** Reactive file selection with `v-model` support.                  | `CFile`           | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| Form           | **No Reload:** Calls `preventDefault` for you, with opt-in native validation.    | `CForm`           | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| Input          | **Auto-ID:** Auto-links to labels via `useId()` and full attributes inheritance. | `CInput`          | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| Label          | **Context-Aware:** Simple, accessible binding for any input.                     | `CLabel`          | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| Radio          | **Selection:** Minimalist wrapper for native radio input.                        | `CRadio`          | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| RadioGroup     | **Group:** Shared v-model and name across radios inside a fieldset.              | `CRadioGroup`     | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| Select         | **Native Wrapper:** Single and multiple selection support.                       | `CSelect`         | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| SupportingText | **Field Text:** Hint or error text wired to its input via `aria-describedby`.    | `CSupportingText` | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
-| Textarea       | **Flexible Binding:** Auto-ID and reactive model management.                     | `CTextarea`       | ![Ready](https://flat.badgen.net/badge/status/ready/green) |
+| Component                                                                          | What it handles                                                     |
+|------------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| [`CButton`](https://charpente.frontfactory.dev/components/button)                  | Polymorphic: renders a `button`, a link or any component via `as`   |
+| [`CCheckbox`](https://charpente.frontfactory.dev/components/checkbox)              | Boolean or array model, indeterminate state                         |
+| [`CCheckboxGroup`](https://charpente.frontfactory.dev/components/checkbox)         | Shared `v-model` and opt-in `name` across checkboxes, in a fieldset |
+| [`CField`](https://charpente.frontfactory.dev/components/field)                    | Links a label, a control and its hints through a shared id          |
+| [`CFile`](https://charpente.frontfactory.dev/components/file)                      | Reactive `FileList` with `v-model`                                  |
+| [`CForm`](https://charpente.frontfactory.dev/components/form)                      | Prevents the reload, with opt-in native validation                  |
+| [`CInput`](https://charpente.frontfactory.dev/components/input)                    | Generated id, `v-model`, full attribute pass-through                |
+| [`CLabel`](https://charpente.frontfactory.dev/components/label)                    | Points `for` at the field's control                                 |
+| [`CRadio`](https://charpente.frontfactory.dev/components/radio)                    | Native radio input with `v-model`                                   |
+| [`CRadioGroup`](https://charpente.frontfactory.dev/components/radio)               | Shared `v-model` and `name` across radios, in a fieldset            |
+| [`CSelect`](https://charpente.frontfactory.dev/components/select)                  | Single and multiple selection, options and option groups            |
+| [`CSupportingText`](https://charpente.frontfactory.dev/components/supporting-text) | Hint or error text linked through `aria-describedby`                |
+| [`CTextarea`](https://charpente.frontfactory.dev/components/textarea)              | Generated id and `v-model`                                          |
 
-[Component reference →](https://charpente.frontfactory.dev/components/button)
+## Documentation
 
-## Guides
+Guides, API reference and a live demo for every component on
+**[charpente.frontfactory.dev](https://charpente.frontfactory.dev)**:
 
-- [Introduction](https://charpente.frontfactory.dev/guide/introduction) — what headless means here, and what it is not
-- [Getting started](https://charpente.frontfactory.dev/guide/getting-started) — install, first form, SSR, TypeScript
-- [Comparison](https://charpente.frontfactory.dev/guide/comparison) — against headless widgets, form frameworks and styled libraries
-- [Ids](https://charpente.frontfactory.dev/guide/ids) — the `for`/`id` cascade, the `cui-` prefix, taking it over
-- [Native validation](https://charpente.frontfactory.dev/guide/validation) — `validate`, custom rules, async checks
-- [Accessibility](https://charpente.frontfactory.dev/guide/accessibility) — what the platform does, what is left to you
-- [Wrapping components](https://charpente.frontfactory.dev/guide/wrapping) — building your own `<AppInput>`
+- [Introduction](https://charpente.frontfactory.dev/guide/introduction): what headless means here, and what it is not
+- [Getting started](https://charpente.frontfactory.dev/guide/getting-started): install, first form, SSR, TypeScript
+- [Comparison](https://charpente.frontfactory.dev/guide/comparison): against headless widgets, form frameworks and styled libraries
+- [Ids](https://charpente.frontfactory.dev/guide/ids): the `for`/`id` cascade, the `cui-` prefix, taking it over
+- [Native validation](https://charpente.frontfactory.dev/guide/validation): `validate`, custom rules, async checks
+- [Accessibility](https://charpente.frontfactory.dev/guide/accessibility): what the platform does, what is left to you
+- [Wrapping components](https://charpente.frontfactory.dev/guide/wrapping): building your own `<AppInput>`
+
+## Contributing
+
+```shell
+npm install
+npm run dev            # playground
+npm run docs:dev       # documentation site
+npm run lint
+npm run test:all       # unit tests with coverage, then Playwright e2e
+```
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/): they drive the release.
+
+## License
+
+[MIT](LICENSE.md)
