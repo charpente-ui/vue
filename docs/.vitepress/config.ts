@@ -52,7 +52,7 @@ export default defineConfigWithTheme<ThemeConfig>({
             'meta',
             {
                 name: 'theme-color',
-                content: '#b84277'
+                content: '#a3386a'
             }
         ],
         [

@@ -5,7 +5,7 @@
          aria-hidden="true"
          focusable="false">
         <defs>
-            <linearGradient id="hero-brand" x1="0" y1="0" x2="1" y2="0">
+            <linearGradient id="hero-brand" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="var(--vp-c-brand-1)"/>
                 <stop offset="1" stop-color="var(--cui-coral, var(--vp-c-brand-1))"/>
             </linearGradient>
@@ -58,7 +58,7 @@
         </g>
 
         <!-- Field 2: checked checkbox and its label -->
-        <rect x="116" y="204" width="16" height="16" rx="4" fill="var(--vp-c-brand-1)"/>
+        <rect x="116" y="204" width="16" height="16" rx="4" fill="url(#hero-brand)"/>
         <!-- White on brand pink is intentional -->
         <polyline points="120 212 123.5 215.5 128.5 208.5"
                   stroke="#fff"
@@ -71,18 +71,18 @@
         <rect x="116" y="240" width="88" height="30" rx="6" fill="url(#hero-brand)"/>
         <line x1="136" y1="255" x2="184" y2="255" stroke="#fff" stroke-width="1.5"/>
 
-        <!-- Colophon: rule, logo grid mark and folio number -->
+        <!-- Colophon: rule, the logo mark (painted corners and centre, outlined edges) and folio number -->
         <line x1="116" y1="316" x2="296" y2="316" stroke="var(--vp-c-divider)" stroke-width="1"/>
-        <g fill="var(--vp-c-brand-1)">
-            <rect x="116" y="324" width="6" height="6" rx="1"/>
-            <rect x="124" y="324" width="6" height="6" rx="1" opacity="0.4"/>
-            <rect x="132" y="324" width="6" height="6" rx="1"/>
-            <rect x="116" y="332" width="6" height="6" rx="1" opacity="0.4"/>
-            <rect x="124" y="332" width="6" height="6" rx="1"/>
-            <rect x="132" y="332" width="6" height="6" rx="1" opacity="0.4"/>
-            <rect x="116" y="340" width="6" height="6" rx="1"/>
-            <rect x="124" y="340" width="6" height="6" rx="1" opacity="0.4"/>
-            <rect x="132" y="340" width="6" height="6" rx="1"/>
+        <g>
+            <rect x="116" y="324" width="6" height="6" rx="1.5" fill="url(#hero-brand)"/>
+            <rect x="124.5" y="324.5" width="5" height="5" rx="1.1" stroke="url(#hero-brand)" stroke-width="1"/>
+            <rect x="132" y="324" width="6" height="6" rx="1.5" fill="url(#hero-brand)"/>
+            <rect x="116.5" y="332.5" width="5" height="5" rx="1.1" stroke="url(#hero-brand)" stroke-width="1"/>
+            <rect x="124" y="332" width="6" height="6" rx="1.5" fill="url(#hero-brand)"/>
+            <rect x="132.5" y="332.5" width="5" height="5" rx="1.1" stroke="url(#hero-brand)" stroke-width="1"/>
+            <rect x="116" y="340" width="6" height="6" rx="1.5" fill="url(#hero-brand)"/>
+            <rect x="124.5" y="340.5" width="5" height="5" rx="1.1" stroke="url(#hero-brand)" stroke-width="1"/>
+            <rect x="132" y="340" width="6" height="6" rx="1.5" fill="url(#hero-brand)"/>
         </g>
         <text x="296" y="341"
               text-anchor="end"

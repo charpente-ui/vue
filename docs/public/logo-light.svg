@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
-    <!-- The mark from favicon.svg, without the dark tile: the navbar provides
-         its own background. Colour matches the brand tone set in custom.css.
-         Never write a double hyphen in here: XML forbids it inside a comment
-         and the browser silently refuses to render the file. -->
-    <g fill="#b84277">
-        <rect width="12" height="12" x="0" y="0" rx="2"/>
-        <rect width="12" height="12" x="16" y="0" rx="2" opacity="0.4"/>
-        <rect width="12" height="12" x="32" y="0" rx="2"/>
-        <rect width="12" height="12" x="0" y="16" rx="2" opacity="0.4"/>
-        <rect width="12" height="12" x="16" y="16" rx="2"/>
-        <rect width="12" height="12" x="32" y="16" rx="2" opacity="0.4"/>
-        <rect width="12" height="12" x="0" y="32" rx="2"/>
-        <rect width="12" height="12" x="16" y="32" rx="2" opacity="0.4"/>
-        <rect width="12" height="12" x="32" y="32" rx="2"/>
-    </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><defs><linearGradient id="cui-mark" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a3386a"/><stop offset="1" stop-color="#d64b45"/></linearGradient></defs><!-- Generated: the Charpente UI mark, painted corners and centre, outlined edges. --><g transform="translate(0 0) scale(1)"><rect x="0" y="0" width="12" height="12" rx="3" fill="url(#cui-mark)"/><rect x="17" y="1" width="10" height="10" rx="2.25" fill="none" stroke="url(#cui-mark)" stroke-width="2"/><rect x="32" y="0" width="12" height="12" rx="3" fill="url(#cui-mark)"/><rect x="1" y="17" width="10" height="10" rx="2.25" fill="none" stroke="url(#cui-mark)" stroke-width="2"/><rect x="16" y="16" width="12" height="12" rx="3" fill="url(#cui-mark)"/><rect x="33" y="17" width="10" height="10" rx="2.25" fill="none" stroke="url(#cui-mark)" stroke-width="2"/><rect x="0" y="32" width="12" height="12" rx="3" fill="url(#cui-mark)"/><rect x="17" y="33" width="10" height="10" rx="2.25" fill="none" stroke="url(#cui-mark)" stroke-width="2"/><rect x="32" y="32" width="12" height="12" rx="3" fill="url(#cui-mark)"/></g></svg>
