@@ -78,6 +78,39 @@ describe('BaseCheckbox', () => {
         expect(input.indeterminate).toBe(true);
     });
 
+    it('clears v-model:indeterminate when the user toggles the box', async () => {
+        const wrapper = mount(BaseCheckbox, {
+            props: {
+                'indeterminate': true,
+                'onUpdate:indeterminate': (value: boolean) => wrapper.setProps({
+                    indeterminate: value
+                })
+            }
+        });
+        const input = wrapper.find('input');
+
+        await nextTick();
+        // The browser clears the mixed state itself, then fires change.
+        input.element.indeterminate = false;
+        await input.setValue(true);
+
+        expect(wrapper.emitted('update:indeterminate')).toEqual([
+            [
+                false
+            ]
+        ]);
+
+        expect(input.element.indeterminate).toBe(false);
+    });
+
+    it('emits no indeterminate update for a box that was not mixed', async () => {
+        const wrapper = mount(BaseCheckbox);
+
+        await wrapper.find('input').setValue(true);
+
+        expect(wrapper.emitted('update:indeterminate')).toBeUndefined();
+    });
+
     it('passes native attributes through', () => {
         const wrapper = mount(BaseCheckbox, {
             attrs: {

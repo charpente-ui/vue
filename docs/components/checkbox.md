@@ -41,7 +41,8 @@ Bind an array plus a `value` for array behavior; bind a boolean and omit `value`
 ### Indeterminate
 
 `indeterminate` is a DOM property, not an HTML attribute — you cannot set it from markup in plain HTML. That is why it
-is a real prop here instead of a passthrough.
+is a real prop here instead of a passthrough. A click clears the mixed state in the browser: derive it from your data,
+as below, or bind `v-model:indeterminate` to have it set back to `false`.
 
 <Demo><Indeterminate/></Demo>
 
@@ -137,17 +138,17 @@ Leave it out and no `name` is emitted at all — see [Why no name is generated](
 
 #### Props
 
-| Prop            | Type                                                | Default | Description                                                                                                                                                                                |
-|-----------------|-----------------------------------------------------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `value`         | `unknown`                                           | —       | Value added to / removed from the model array when checked                                                                                                                                 |
-| `indeterminate` | `boolean`                                           | `false` | Sets the DOM `indeterminate` property                                                                                                                                                      |
-| `rule`          | `ValidationRule<boolean \| unknown[] \| undefined>` | —       | See [Rules of your own](/guide/validation#rules-of-your-own). The type covers a toggle, a value array and a group — [narrow it](/guide/validation#the-value-type-is-wider-than-your-field) |
+| Prop    | Type                                                | Default | Description                                                                                                                                                                                |
+|---------|-----------------------------------------------------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `value` | `unknown`                                           | —       | Value added to / removed from the model array when checked                                                                                                                                 |
+| `rule`  | `ValidationRule<boolean \| unknown[] \| undefined>` | —       | See [Rules of your own](/guide/validation#rules-of-your-own). The type covers a toggle, a value array and a group — [narrow it](/guide/validation#the-value-type-is-wider-than-your-field) |
 
 #### Model
 
-| Binding   | Type                   | Default | Description                                                |
-|-----------|------------------------|---------|------------------------------------------------------------|
-| `v-model` | `boolean \| unknown[]` | —       | A boolean toggles; an array gets `value` added and removed |
+| Binding                 | Type                   | Default | Description                                                                              |
+|-------------------------|------------------------|---------|------------------------------------------------------------------------------------------|
+| `v-model`               | `boolean \| unknown[]` | —       | A boolean toggles; an array gets `value` added and removed                               |
+| `v-model:indeterminate` | `boolean`              | `false` | Sets the DOM `indeterminate` property; set back to `false` when the user toggles the box |
 
 Inside a group, the group's model takes over: a `v-model` on the checkbox itself is ignored, with a warning in
 development.

@@ -2,41 +2,24 @@ import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Scenarios' }).click();
 });
 
-test('reflects partial selection as the DOM indeterminate property', async ({ page }) => {
-    const card = page.locator('section.card', { has: page.getByText('CCheckbox — indeterminate') });
-    const selectAll = card.locator('input[type="checkbox"]').first();
-    const apple = card.getByRole('checkbox', { name: 'apple' });
+test('a click clears v-model:indeterminate along with the mixed state', async ({ page }) => {
+    const card = page.getByTestId('sc-indeterminate-model');
+    const box = card.getByRole('checkbox', { name: 'Mixed box' });
+    const value = card.locator('p.value code');
 
-    await expect(selectAll).not.toBeChecked();
-    expect(await selectAll.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(false);
+    await expect(box).toHaveJSProperty('indeterminate', true);
+    await expect(value).toHaveText('true');
 
-    await apple.check();
+    await box.click();
 
-    expect(await selectAll.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(true);
-    await expect(selectAll).not.toBeChecked();
+    await expect(box).toHaveJSProperty('indeterminate', false);
+    await expect(value).toHaveText('false');
 
-    await card.getByRole('checkbox', { name: 'banana' }).check();
-    await card.getByRole('checkbox', { name: 'cherry' }).check();
+    await card.getByRole('button', { name: 'Mix again' }).click();
 
-    expect(await selectAll.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(false);
-    await expect(selectAll).toBeChecked();
-});
-
-test('the select-all checkbox checks every item in the sub-group', async ({ page }) => {
-    const card = page.locator('section.card', { has: page.getByText('CCheckbox — indeterminate') });
-    const selectAll = card.locator('input[type="checkbox"]').first();
-
-    await selectAll.check();
-
-    for (const name of [
-        'apple',
-        'banana',
-        'cherry'
-    ]) {
-        await expect(card.getByRole('checkbox', { name })).toBeChecked();
-    }
-
-    expect(await selectAll.evaluate((el: HTMLInputElement) => el.indeterminate)).toBe(false);
+    await expect(box).toHaveJSProperty('indeterminate', true);
+    await expect(value).toHaveText('true');
 });

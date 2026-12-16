@@ -170,6 +170,9 @@ const focusTarget = ref<{ el: HTMLInputElement | null } | null>(null);
 // Form state that starts empty as null, as a store or an API often hands it.
 const nullableCity = ref<string | null>(null);
 const nullableSize = ref<string | null>(null);
+// Owned state, not derived: v-model:indeterminate is told when a click clears it.
+const mixed = ref(true);
+const mixedChecked = ref(false);
 
 const noteTrim = ref('');
 const noteLazy = ref('');
@@ -1110,6 +1113,18 @@ const activeTab = ref<typeof tabs[number]['id']>('primitives');
                     </CField>
                     <CButton @click="nullableCity = null; nullableSize = null">Clear to null</CButton>
                     <p class="value">Value: <code>{{ JSON.stringify([nullableCity, nullableSize]) }}</code></p>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-indeterminate-model">
+                <h2>CCheckbox — v-model:indeterminate</h2>
+                <div class="example">
+                    <CField class="check-row">
+                        <CCheckbox v-model="mixedChecked" v-model:indeterminate="mixed"/>
+                        <CLabel>Mixed box</CLabel>
+                    </CField>
+                    <CButton @click="mixed = true">Mix again</CButton>
+                    <p class="value">Indeterminate: <code>{{ mixed }}</code></p>
                 </div>
             </section>
 

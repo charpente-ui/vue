@@ -13,11 +13,13 @@ defineOptions({
 
 const props = defineProps<{
     value?: unknown
-    indeterminate?: boolean
     rule?: ValidationRule<boolean | unknown[] | undefined, HTMLInputElement>
 }>();
 
 const localModel = defineModel<boolean | unknown[]>();
+// A click clears the DOM mixed state before `change`: `v-model:indeterminate` hears it,
+// so the app's state follows the box instead of going stale.
+const indeterminate = defineModel<boolean>('indeterminate', { default: false });
 const group = inject(checkboxGroupKey, null);
 const model = group ? group.model : localModel;
 
@@ -48,9 +50,15 @@ watchPostEffect(() => {
     // branch is unreachable — excluded from coverage rather than fake-tested.
     /* v8 ignore next 2 */
     if (inputRef.value) {
-        inputRef.value.indeterminate = !!props.indeterminate;
+        inputRef.value.indeterminate = indeterminate.value;
     }
 });
+
+function clearIndeterminate() {
+    if (indeterminate.value) {
+        indeterminate.value = false;
+    }
+}
 
 // The native element, so an app can call what only the DOM offers:
 // focus(), select(), showPicker(), reportValidity(). Vue's own `$el` would
@@ -62,5 +70,5 @@ defineExpose({
 
 <template>
     <input v-bind="$attrs" :id="controlId" ref="input" v-model="model" :aria-describedby="describedBy"
-           :aria-invalid="ariaInvalid" :name="checkboxName" type="checkbox" :value="value"/>
+           :aria-invalid="ariaInvalid" :name="checkboxName" type="checkbox" :value="value" @change="clearIndeterminate"/>
 </template>
