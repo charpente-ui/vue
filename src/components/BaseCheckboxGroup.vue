@@ -21,6 +21,7 @@ const fieldsetRef = useTemplateRef('fieldset');
 const {
     describedBy,
     ariaInvalid,
+    dataInvalid,
     itemField,
     standalone,
     invalid,
@@ -68,7 +69,7 @@ defineExpose({
 
 <template>
     <fieldset ref="fieldset" v-bind="fieldsetAttrs" :aria-describedby="describedBy"
-              :aria-invalid="ariaInvalid" @invalid.capture="standalone && onInvalid($event)"
+              :aria-invalid="ariaInvalid" :data-invalid="dataInvalid" @invalid.capture="standalone && onInvalid($event)"
               @input="standalone && onInput($event)" @change="standalone && onInput($event)">
         <legend v-if="legend">{{ legend }}</legend>
         <slot/>

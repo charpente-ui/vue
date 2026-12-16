@@ -57,15 +57,38 @@ it hands you the state through its default slot: `invalid` and `message`.
 
 <<< ../demos/field-slot.vue
 
-The control carries `aria-invalid="true"` while it fails, so plain CSS can reach it without any slot:
-`input[aria-invalid='true']`. To style the field's own wrapper, use a template ref instead:
+The control carries `aria-invalid="true"` while it fails, and the field's wrapper carries `data-invalid` at the same
+time, so plain CSS reaches both without any slot:
+
+```css
+.field[data-invalid] label {
+    color: crimson;
+}
+```
+
+With Tailwind, mark the field as a `group` and use the `group-data-invalid:` variant:
 
 ```vue
-<CField ref="fieldRef" :class="{ 'is-invalid': fieldRef?.invalid }">
-    <CLabel>Email</CLabel>
+<CField class="group">
+    <CLabel class="group-data-invalid:text-red-600">Email</CLabel>
     <CInput v-model="email" type="email" required/>
 </CField>
 ```
+
+`data-invalid` is empty while the error shows and absent otherwise; one you set yourself wins. A `CField` wrapping a
+single item of a group never carries it: the group's `<fieldset>` does.
+
+Without the attribute, CSS alone gets there too: `:has()` lets the wrapper react to the control's own `aria-invalid`,
+which is set at the same moment.
+
+```css
+.field:has([aria-invalid='true']) label {
+    color: crimson;
+}
+```
+
+In Tailwind, that is the `has-[[aria-invalid=true]]:` variant on the field. `data-invalid` is simply the shorter way
+to write it.
 
 Slot props are available to everything written inside the slot, but a component does not receive them unless you pass
 `invalid` and `message` as props. The [validation guide](/guide/validation) covers the rest.

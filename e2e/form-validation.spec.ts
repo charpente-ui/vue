@@ -46,6 +46,19 @@ test('the first value typed into a rejected field is kept', async ({ page }) => 
     await expect(nameInput).not.toHaveAttribute('aria-invalid', 'true');
 });
 
+test('a rejected field carries data-invalid until it is fixed', async ({ page }) => {
+    const nameInput = page.getByPlaceholder('John Doe');
+    const field = page.locator('div', { has: nameInput }).last();
+
+    await expect(field).not.toHaveAttribute('data-invalid');
+
+    await page.getByRole('button', { name: 'Submit' }).click();
+    await expect(field).toHaveAttribute('data-invalid', '');
+
+    await nameInput.fill('Ada Lovelace');
+    await expect(field).not.toHaveAttribute('data-invalid');
+});
+
 test('a formnovalidate submitter goes through with the form still invalid', async ({ page }) => {
     const nameInput = page.getByPlaceholder('John Doe');
 

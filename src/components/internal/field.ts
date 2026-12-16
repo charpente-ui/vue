@@ -29,6 +29,17 @@ function resolveAriaInvalid(passed: unknown, field: FieldContext | null) {
     return field?.invalid.value ? 'true' : undefined;
 }
 
+// A styling hook, as Headless UI and React Aria name it: present (empty) while the
+// error shows, absent otherwise, so `[data-invalid]` reads as a boolean. An explicit
+// value wins, like an explicit aria-invalid.
+export function resolveDataInvalid(passed: unknown, invalid: boolean) {
+    if (passed !== undefined && passed !== null) {
+        return passed;
+    }
+
+    return invalid ? '' : undefined;
+}
+
 // Validation and description state shared by CField and the self-wired groups:
 // the supporting texts, the invalid flag, the browser message, and the event
 // handlers that feed them. `rootRef` is the element the handlers are bound on.
@@ -293,6 +304,10 @@ export function useFieldGroup(fieldsetRef: Readonly<Ref<HTMLElement | null>>) {
         return resolveAriaInvalid(attrs['aria-invalid'], field);
     });
 
+    const dataInvalid = computed(() => {
+        return resolveDataInvalid(attrs['data-invalid'], field.invalid.value);
+    });
+
     const itemField: FieldContext = {
         ...field,
         id: noId,
@@ -304,6 +319,7 @@ export function useFieldGroup(fieldsetRef: Readonly<Ref<HTMLElement | null>>) {
     return {
         describedBy,
         ariaInvalid,
+        dataInvalid,
         itemField,
         standalone,
         invalid: field.invalid,

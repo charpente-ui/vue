@@ -3,7 +3,7 @@ import { computed, inject, provide, readonly, useAttrs, useTemplateRef } from 'v
 import { useGeneratedId } from './internal/id';
 import { fieldKey } from './internal/keys';
 import type { FieldContext } from './internal/keys';
-import { useFieldState } from './internal/field';
+import { resolveDataInvalid, useFieldState } from './internal/field';
 
 defineOptions({
     name: 'CField',
@@ -45,6 +45,10 @@ const rootAttrs = computed(() => {
 // its exposed refs and a validation text written inside it.
 const controlInvalid = parentField?.groupItem ? computed(() => false) : invalidated;
 
+const dataInvalid = computed(() => {
+    return resolveDataInvalid(attrs['data-invalid'], controlInvalid.value);
+});
+
 // A rule re-checks after the events have crossed the tree, so its report goes to
 // every enclosing field: a group judged by a rule on its items must hear it too.
 function syncEveryField(control: Parameters<FieldContext['syncValidity']>[0]) {
@@ -70,7 +74,7 @@ defineExpose({
 </script>
 
 <template>
-    <div v-bind="rootAttrs" ref="root" @invalid.capture="onInvalid" @input="onInput" @change="onInput">
+    <div v-bind="rootAttrs" ref="root" :data-invalid="dataInvalid" @invalid.capture="onInvalid" @input="onInput" @change="onInput">
         <slot :id="fieldId" :described-by="describedBy" :invalid="invalidated" :message="validationMessage"/>
     </div>
 </template>
