@@ -50,25 +50,15 @@
     --cui-coral-glow: rgb(255 138 128 / 16%);
 }
 
-/* The coral end of the brand gradient, site-only. #d64b45 is the shade that still clears 3.89:1
-   on the light paper, enough for the hero title (large text); the dark tint clears 7.52:1. */
+/* The coral end of the brand gradient, site-only. #d64b45 still clears 3.89:1 on the light
+   paper, enough for the large feature index; the dark tint clears 7.52:1. */
 :root {
     --cui-coral: #d64b45;
     --cui-coral-glow: rgb(242 112 107 / 14%);
-    --cui-gradient: linear-gradient(100deg, var(--ff-color-accent), var(--cui-coral) 65%);
 }
 
-/* Hero: the headline takes the plum to coral gradient, and the far wash turns coral so the two
-   glows read as the two ends of the brand. `.ff-theme` matches the theme's own specificity. */
-.ff-theme .ff-hero-title {
-    /* Shrink the box to the text, so the gradient runs across the words and not the column. */
-    width: fit-content;
-    background: var(--cui-gradient);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
+/* Hero: the far wash turns coral, so the two glows read as the two ends of the brand.
+   `.ff-theme` matches the theme's own specificity. */
 .ff-theme .ff-hero-glow-far {
     background: radial-gradient(circle closest-side at 50% 50%, var(--cui-coral-glow), transparent);
 }
@@ -76,14 +66,6 @@
 /* Hovered feature cards take the coral end on their index. */
 .ff-theme .ff-feature-linked:hover .ff-feature-index::before {
     color: var(--cui-coral);
-}
-
-/* Forced colours drop the gradient: the title falls back to plain text. */
-@media (forced-colors: active) {
-    .ff-theme .ff-hero-title {
-        background: none;
-        color: CanvasText;
-    }
 }
 
 .demo {
