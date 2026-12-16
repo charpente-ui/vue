@@ -331,6 +331,36 @@ describe('BaseField', () => {
         wrapper.unmount();
     });
 
+    it('keeps the error when the reset is cancelled', async () => {
+        const wrapper = mount({
+            components: {
+                BaseForm,
+                BaseField,
+                BaseInput
+            },
+            template: `
+                <BaseForm validate @reset.prevent>
+                    <BaseField v-slot="{ invalid }">
+                        <BaseInput required/>
+                        <span class="state">{{ invalid }}</span>
+                    </BaseField>
+                </BaseForm>
+            `
+        });
+
+        await wrapper.find('form').trigger('submit');
+        expect(wrapper.find('.state').text()).toBe('true');
+
+        wrapper.find('form').element.reset();
+        await nextTick();
+        await nextTick();
+
+        expect(wrapper.find('.state').text()).toBe('true');
+        expect(wrapper.find('input').attributes('aria-invalid')).toBe('true');
+
+        wrapper.unmount();
+    });
+
     describe('with several controls', () => {
         function mountRange() {
             return mount({

@@ -33,7 +33,8 @@ That is the whole setup. Everything below is a detail on top of it.
   an error summary or an analytics call.
 
 Resetting the form (`<button type="reset">` or `form.reset()`) clears every message and invalid flag, with or without
-`validate`: each `CField` and group listens for the reset itself.
+`validate`: each `CField` and group listens for the reset itself. A reset cancelled by a `@reset` listener calling
+`preventDefault()` keeps them.
 
 Without `validate`, Charpente leaves validation to the browser, and you can bring your own validation library. The
 browser still validates on its own in that case, bubbles included: `validate` replaces them, it does not enable them.

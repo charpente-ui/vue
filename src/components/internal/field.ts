@@ -166,8 +166,15 @@ export function useFieldState(rootRef: Readonly<Ref<HTMLElement | null>>) {
     }
 
     // Resetting wipes the values that made the control invalid, so the message and
-    // invalid state must go with them — back to the pre-submit state.
-    function handleReset() {
+    // invalid state must go with them — back to the pre-submit state. The reset is
+    // cancelable ("Discard your changes?" → No) and a cancelled one keeps the error.
+    // A @reset listener in a template is bound when the <form> is created, before
+    // this one (added on mount), so it has already had its say.
+    function handleReset(event: Event) {
+        if (event.defaultPrevented) {
+            return;
+        }
+
         invalidControls.clear();
         invalidated.value = false;
         validationMessage.value = '';
