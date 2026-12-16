@@ -214,7 +214,7 @@ see [Describing the group](#describing-the-group).
 | `invalid` | `boolean`                     | `true` while a checkbox the browser rejected is still invalid |
 | `message` | `string`                      | The browser's localized validation message, or `''`           |
 
-Inside a `CField`, `invalid` and `message` reflect the field's state.
+Both are read-only. Inside a `CField`, `invalid` and `message` reflect the field's state.
 
 ## Accessibility
 

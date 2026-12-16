@@ -136,6 +136,8 @@ All of them land on the wrapper `<div>`, except `id`, which names the label/cont
 | `invalid` | `boolean`                | The `invalid` slot prop, through a template ref |
 | `message` | `string`                 | The `message` slot prop, through a template ref |
 
+`invalid` and `message` are read-only: writing them through the ref warns in development and changes nothing.
+
 ### Precedence
 
 Explicit always beats generated:

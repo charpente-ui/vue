@@ -396,6 +396,28 @@ describe('BaseField', () => {
         wrapper.unmount();
     });
 
+    it('exposes its state read-only', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const wrapper = mount(BaseField, {
+            slots: {
+                default: '<input required>'
+            }
+        });
+        const exposed = wrapper.vm as unknown as { invalid: boolean,
+            message: string };
+
+        exposed.invalid = true;
+        exposed.message = 'Forged';
+        await nextTick();
+
+        expect(exposed.invalid).toBe(false);
+        expect(exposed.message).toBe('');
+        expect(warn).toHaveBeenCalled();
+
+        warn.mockRestore();
+        wrapper.unmount();
+    });
+
     describe('with several controls', () => {
         function mountRange() {
             return mount({

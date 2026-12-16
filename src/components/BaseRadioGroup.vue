@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, useAttrs, useTemplateRef } from 'vue';
+import { computed, provide, readonly, useAttrs, useTemplateRef } from 'vue';
 import { useGeneratedId } from './internal/id';
 import { fieldKey, radioGroupKey } from './internal/keys';
 import { useFieldGroup } from './internal/field';
@@ -45,8 +45,8 @@ provide(fieldKey, itemField);
 // Charpente component reaches its DOM node the same way.
 defineExpose({
     el: fieldsetRef,
-    invalid,
-    message
+    invalid: readonly(invalid),
+    message: readonly(message)
 });
 </script>
 

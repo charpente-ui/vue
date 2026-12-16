@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, provide, useAttrs, useTemplateRef } from 'vue';
+import { computed, inject, provide, readonly, useAttrs, useTemplateRef } from 'vue';
 import { useGeneratedId } from './internal/id';
 import { fieldKey } from './internal/keys';
 import { useFieldState } from './internal/field';
@@ -60,8 +60,8 @@ provide(fieldKey, {
 
 defineExpose({
     el: rootRef,
-    invalid: invalidated,
-    message: validationMessage
+    invalid: readonly(invalidated),
+    message: readonly(validationMessage)
 });
 </script>
 
