@@ -29,7 +29,9 @@ export default defineConfig({
         }
     ],
     webServer: {
-        command: 'npm run dev -- --port 5183 --strictPort',
+        // Its own port, so a playground already open in dev (Vite locks one dev
+        // process per project) does not keep the suite from starting.
+        command: 'npm run dev -- --port 5183 --strictPort --bypass-lock',
         url: 'http://localhost:5183',
         reuseExistingServer: !process.env.CI
     }
