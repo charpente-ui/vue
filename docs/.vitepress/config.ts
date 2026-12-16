@@ -397,7 +397,7 @@ export default defineConfigWithTheme<ThemeConfig>({
             ]
         },
         footer: {
-            message: 'Released under the MIT License.',
+            message: 'Developed with love.',
             copyright: `Copyright © ${ years } <a href="https://frontfactory.dev">Front Factory</a> - <a href="https://damev.in">Boris Damevin</a>.`
         }
     },
