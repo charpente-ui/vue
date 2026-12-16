@@ -48,18 +48,9 @@ test('a selection within the limit is saved', async ({ page }) => {
     await expect(card.getByTestId('perks-value')).toHaveText(/\[\s*"gym",\s*"transit"\s*\]/);
 });
 
-// BUG (src): a group stays flagged after its rule passes again when the items
-// are wrapped in their own CField — the layout of the documented `checkbox-group-max`
-// demo. Unchecking Lunch crosses the fieldset's capture handler while Gym still
-// carries the old custom error, so the group stays invalid; the rule then
-// re-runs post-flush and clears Gym, but useCustomValidity reports to the
-// nearest field — Gym's own item CField — and the group's state is never
-// re-synced. Gym is valid, the form submits, yet the fieldset keeps
-// aria-invalid="true" and the error text until some other input crosses it.
-// With wrapping labels instead of item CFields (the self-wired groups) it clears.
+// Regression: with one CField per item (the documented `checkbox-group-max` layout),
+// the rule used to report to the item's field only, and the group stayed flagged.
 test('an at-most rule clears once an item is unchecked', async ({ page }) => {
-    test.fixme(true, 'Library bug: an item-level CField swallows the rule re-sync meant for the group.');
-
     const card = page.getByTestId('sc-checkbox-group');
     const group = card.getByRole('group', { name: 'Perks' });
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, useAttrs, useTemplateRef } from 'vue';
+import { computed, inject, provide, useAttrs, useTemplateRef } from 'vue';
 import { useGeneratedId } from './internal/id';
 import { fieldKey } from './internal/keys';
 import { useFieldState } from './internal/field';
@@ -9,6 +9,8 @@ defineOptions({
 });
 
 const attrs = useAttrs();
+// A field nested in another field or in a group, such as one CField per group item.
+const parentField = inject(fieldKey, null);
 const generatedId = useGeneratedId();
 const rootRef = useTemplateRef('root');
 const {
@@ -43,7 +45,12 @@ provide(fieldKey, {
     validationMessage,
     registerSupportingText,
     unregisterSupportingText,
-    syncValidity
+    // A rule re-checks after the events have crossed the tree, so its report goes to
+    // every enclosing field: a group judged by a rule on its items must hear it too.
+    syncValidity(control) {
+        syncValidity(control);
+        parentField?.syncValidity(control);
+    }
 });
 
 defineExpose({
