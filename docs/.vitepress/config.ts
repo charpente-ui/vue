@@ -1,5 +1,5 @@
 import { defineConfigWithTheme } from 'vitepress';
-import baseConfig from '@frontfactory/vitepress-theme/config';
+import baseConfig, { ffTransformPageData } from '@frontfactory/vitepress-theme/config';
 import type { ThemeConfig } from '@frontfactory/vitepress-theme';
 import { fileURLToPath, URL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -127,7 +127,7 @@ export default defineConfigWithTheme<ThemeConfig>({
             ]
             : [];
     },
-    transformPageData(pageData) {
+    transformPageData(pageData, ctx) {
         const path = pageData.relativePath
             .replace(/(^|\/)index\.md$/, '$1')
             .replace(/\.md$/, '');
@@ -203,6 +203,9 @@ export default defineConfigWithTheme<ThemeConfig>({
                 ]
             );
         }
+
+        // Overriding the hook drops the theme's own: call it so "Copy as Markdown" gets the source.
+        return ffTransformPageData(pageData, ctx);
     },
     themeConfig: {
         // Decorative: the mark sits inside the same link as the site title, so
@@ -332,6 +335,7 @@ export default defineConfigWithTheme<ThemeConfig>({
                 lastUpdated: false
             },
             navOrder: 'menu-first',
+            pageActions: true,
             version: '1.0.0',
             versions: {
                 current: `v${ version }`,
