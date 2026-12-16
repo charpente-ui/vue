@@ -26,21 +26,19 @@ export default defineConfig({
                 'json',
                 'html'
             ],
+            // The whole library, entry point included; tests and declarations are not code.
             include: [
-                'src/components/**'
+                'src/**/*.{ts,vue}'
             ],
-            // Set to what the suite actually covers, not to a round number
-            // below it: a threshold under the real figure protects nothing —
-            // it silently allows every point of regression in between.
-            //
-            // Branches sit at 99.39% (165/166). The one uncovered branch is
-            // the `index !== -1` miss in BaseField's unregisterSupportingText,
-            // unreachable while every supporting text registers before it
-            // unregisters. Losing a second branch drops below 99 and fails.
+            exclude: [
+                'src/**/__tests__/**',
+                'src/**/*.d.ts'
+            ],
+            // Every line and branch is covered: any regression fails the run.
             thresholds: {
                 lines: 100,
                 functions: 100,
-                branches: 99,
+                branches: 100,
                 statements: 100
             }
         }
