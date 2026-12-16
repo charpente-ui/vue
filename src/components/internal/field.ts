@@ -5,6 +5,13 @@ import { fieldKey } from './keys';
 import type { FieldContext } from './keys';
 import type { ValidatableElement } from '../../types';
 
+// Input types whose v-model listens to `change` rather than `input`.
+const changeDrivenTypes = [
+    'checkbox',
+    'radio',
+    'file'
+];
+
 // Matches Vue's own (unexported) `Booleanish | 'grammar' | 'spelling'` type for `aria-invalid`.
 type AriaInvalid = boolean | 'true' | 'false' | 'grammar' | 'spelling' | undefined;
 
@@ -132,11 +139,27 @@ export function useFieldState(rootRef: Readonly<Ref<HTMLElement | null>>) {
         return !!target && 'validity' in target;
     }
 
+    // Tag and type rather than instanceof, so a control from another window counts.
+    // A dispatched event always has a target.
+    function isChangeDriven(target: EventTarget | null) {
+        const { tagName, type } = target as HTMLInputElement;
+
+        return tagName === 'SELECT' || (tagName === 'INPUT' && changeDrivenTypes.includes(type));
+    }
+
     // Bound in the bubble phase, after the control's own v-model listener. In the
     // capture phase, clearing the invalid flag scheduled a re-render that ran at the
     // microtask checkpoint between the two listeners, and v-model's beforeUpdate
     // wrote the stale model back: the first keystroke after a rejection was lost.
     function onInput(event: Event) {
+        // A select, checkbox, radio or file input fires `input` and then `change` as
+        // two separate dispatches, and its v-model listens to `change`. Syncing on
+        // the `input` would re-render in between and reset the control to the old
+        // model before v-model reads it, so those controls sync on `change` only.
+        if (event.type === 'input' && isChangeDriven(event.target)) {
+            return;
+        }
+
         if (isValidatable(event.target)) {
             syncValidity(event.target);
         }
