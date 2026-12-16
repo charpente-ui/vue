@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { useFieldControl } from './internal/field';
 import { useModifiedModel } from './internal/modifiers';
 import { useCustomValidity } from './internal/validity';
@@ -16,12 +16,16 @@ const props = defineProps<{
 const [
     model,
     modifiers
-] = defineModel<string | number, 'trim' | 'number' | 'lazy'>();
+] = defineModel<string | number | null, 'trim' | 'number' | 'lazy'>();
 const { raw, handleChange } = useModifiedModel(model, modifiers);
 const textareaRef = useTemplateRef('textarea');
 const { controlId, describedBy, ariaInvalid } = useFieldControl();
 
-useCustomValidity(textareaRef, model, () => props.rule);
+// `null` is an empty field, as for the element: a rule receives `undefined` for it, so
+// the rule types stay as they are.
+const ruleValue = computed(() => model.value ?? undefined);
+
+useCustomValidity(textareaRef, ruleValue, () => props.rule);
 
 // The native element, so an app can call what only the DOM offers:
 // focus(), select(), showPicker(), reportValidity(). Vue's own `$el` would

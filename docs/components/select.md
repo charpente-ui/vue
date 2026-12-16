@@ -115,9 +115,9 @@ selection.
 
 ### Model
 
-| Binding   | Type                                       | Default | Description                     |
-|-----------|--------------------------------------------|---------|---------------------------------|
-| `v-model` | `string \| number \| (string \| number)[]` | —       | An array when `multiple` is set |
+| Binding   | Type                                               | Default | Description                                             |
+|-----------|----------------------------------------------------|---------|---------------------------------------------------------|
+| `v-model` | `string \| number \| (string \| number)[] \| null` | —       | An array when `multiple` is set. `null` selects nothing |
 
 ### Slots
 

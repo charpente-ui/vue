@@ -214,6 +214,8 @@ three at once:
 | `CSelect`             | `string \| number \| (string \| number)[] \| undefined` |
 | `CRadio`              | `unknown`                                               |
 
+A `CInput`, `CTextarea` or `CSelect` bound to `null` hands the rule `undefined`: both mean an empty field.
+
 So on a checkbox, a select or a radio, a rule has to narrow the value before using it — even when you know which shape
 it will be:
 

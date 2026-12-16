@@ -33,18 +33,19 @@ export function applyModelModifiers(value: string | number, modifiers: ModelModi
 // value already trims to the model, and the same guard lives here as the
 // `normalize(raw) !== value` test.
 export function useModifiedModel(
-    model: Ref<string | number | undefined>,
+    model: Ref<string | number | null | undefined>,
     modifiers: ModelModifiers
 ) {
-    const raw = ref<string | number | undefined>(model.value);
+    const raw = ref<string | number | null | undefined>(model.value);
 
     // What the model was last told. The model itself lags: a parent only sends
     // the new value back down on the next tick, so comparing against it would
     // re-emit a value the app already holds.
     let pushed = model.value;
 
-    function normalize(value: string | number | undefined) {
-        return value === undefined ? undefined : applyModelModifiers(value, modifiers);
+    // `null` and `undefined` both mean an empty field and go through untouched.
+    function normalize(value: string | number | null | undefined) {
+        return value == null ? value : applyModelModifiers(value, modifiers);
     }
 
     // Synchronous, so the model is already up to date inside the very input

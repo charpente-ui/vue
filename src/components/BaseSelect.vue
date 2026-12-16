@@ -15,12 +15,16 @@ const props = defineProps<{
     rule?: ValidationRule<SelectValue, HTMLSelectElement>
 }>();
 
-const model = defineModel<string | number | (string | number)[]>();
+const model = defineModel<string | number | (string | number)[] | null>();
 const attrs = useAttrs();
 const selectRef = useTemplateRef('select');
 const { controlId, describedBy, ariaInvalid } = useFieldControl();
 
-useCustomValidity(selectRef, model, () => props.rule);
+// `null` is an empty field, as for the element: a rule receives `undefined` for it, so
+// the rule types stay as they are.
+const ruleValue = computed(() => model.value ?? undefined);
+
+useCustomValidity(selectRef, ruleValue, () => props.rule);
 
 // A bare `multiple` arrives as ''. Vue warns when a multiple select is bound to
 // anything but an array, so an unbound or undefined model is shown as an empty

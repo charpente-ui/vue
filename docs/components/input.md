@@ -44,9 +44,9 @@ which is why there is no `type` prop to learn.
 
 ### Model
 
-| Binding   | Type               | Default | Description                                           |
-|-----------|--------------------|---------|-------------------------------------------------------|
-| `v-model` | `string \| number` | —       | Supports the `.trim`, `.number` and `.lazy` modifiers |
+| Binding   | Type                       | Default | Description                                                                        |
+|-----------|----------------------------|---------|------------------------------------------------------------------------------------|
+| `v-model` | `string \| number \| null` | —       | Supports the `.trim`, `.number` and `.lazy` modifiers. `null` shows an empty field |
 
 Each modifier is opt-in. A plain `v-model` touches nothing: the value reaches you exactly as typed, spaces included,
 like on a plain `<input>`:

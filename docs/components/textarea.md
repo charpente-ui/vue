@@ -43,9 +43,9 @@ import Validation from '../demos/textarea-validation.vue';
 
 ### Model
 
-| Binding   | Type               | Default | Description                                           |
-|-----------|--------------------|---------|-------------------------------------------------------|
-| `v-model` | `string \| number` | —       | Supports the `.trim`, `.number` and `.lazy` modifiers |
+| Binding   | Type                       | Default | Description                                                                        |
+|-----------|----------------------------|---------|------------------------------------------------------------------------------------|
+| `v-model` | `string \| number \| null` | —       | Supports the `.trim`, `.number` and `.lazy` modifiers. `null` shows an empty field |
 
 Each modifier is opt-in and behaves exactly as on [`CInput`](/components/input#model), where they are described in
 full: a plain `v-model` touches nothing, and a modifier changes what your app receives, never what the user is typing.

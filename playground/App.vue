@@ -167,6 +167,9 @@ const exposedLabel = ref<{ el: HTMLLabelElement | null } | null>(null);
 const exposedLabelTag = computed(() => exposedLabel.value?.el?.tagName.toLowerCase() ?? '');
 
 const focusTarget = ref<{ el: HTMLInputElement | null } | null>(null);
+// Form state that starts empty as null, as a store or an API often hands it.
+const nullableCity = ref<string | null>(null);
+const nullableSize = ref<string | null>(null);
 
 const noteTrim = ref('');
 const noteLazy = ref('');
@@ -1091,6 +1094,22 @@ const activeTab = ref<typeof tabs[number]['id']>('primitives');
                         <CInput ref="focusTarget" aria-label="Focus target"/>
                         <CButton @click="focusTarget?.el?.focus()">Focus through the ref</CButton>
                     </div>
+                </div>
+            </section>
+
+            <section class="card" data-testid="sc-null-model">
+                <h2>CInput and CSelect — a null model</h2>
+                <div class="example">
+                    <CField class="field">
+                        <CLabel>City</CLabel>
+                        <CInput v-model="nullableCity"/>
+                    </CField>
+                    <CField class="field">
+                        <CLabel>Size</CLabel>
+                        <CSelect v-model="nullableSize" :options="['S', 'M', 'L']"/>
+                    </CField>
+                    <CButton @click="nullableCity = null; nullableSize = null">Clear to null</CButton>
+                    <p class="value">Value: <code>{{ JSON.stringify([nullableCity, nullableSize]) }}</code></p>
                 </div>
             </section>
 
