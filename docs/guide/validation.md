@@ -382,20 +382,22 @@ everything written inside the slot, but a component does not receive them unless
 
 ## Under the hood
 
-`CField` never calls the Constraint Validation API itself. It listens to native events on its wrapper `<div>`, in the
-**capture** phase — the `invalid` event does not bubble, so capturing is the only way to observe it without wiring a
-listener onto every control.
+`CField` never calls the Constraint Validation API itself. It listens to native events on its wrapper `<div>`. `invalid`
+is caught in the **capture** phase, since it does not bubble: that is the only way to observe it without wiring a
+listener onto every control. `input` and `change` are caught as they **bubble**, after the control's own `v-model` has
+stored the new value.
 
 | Event                      | When                                                       | What `CField` does                                                      |
 |----------------------------|------------------------------------------------------------|-------------------------------------------------------------------------|
 | `invalid` (capture)        | The browser rejects a value on submit or `checkValidity()` | Flags the field and the control, stores the message                     |
-| `input` (capture)          | The user types, before the field ever failed               | Ignored                                                                 |
-| `input`/`change` (capture) | The user edits **after** the field failed                  | Re-checks every flagged control, clearing once none of them still fails |
+| `input` (bubble)           | The user types, before the field ever failed               | Ignored                                                                 |
+| `input`/`change` (bubble)  | The user edits **after** the field failed                  | Re-checks every flagged control, clearing once none of them still fails |
 | `reset` (on the form)      | The form is reset                                          | Back to the pre-submit state                                            |
 
 `invalid` is therefore the only thing that can *show* an error — which is why a rule violated before any submit stays
 silent. A control carrying a rule reports its state to the field directly, because custom validity is set by JavaScript
 after the triggering event has already been dispatched.
 
-A `CRadioGroup` or `CCheckboxGroup` without a `CField` around it listens the same way, on its `<fieldset>`: `invalid`,
-`input` and `change`, in the capture phase.
+A `CRadioGroup` or `CCheckboxGroup` without a `CField` around it listens the same way, on its `<fieldset>`: `invalid`
+in the capture phase, `input` and `change` as they bubble. Calling `stopPropagation()` on a control's `input` or
+`change` therefore keeps the field from re-checking it.

@@ -23,7 +23,7 @@ function resolveAriaInvalid(passed: unknown, field: FieldContext | null) {
 }
 
 // Validation and description state shared by CField and the self-wired groups:
-// the supporting texts, the invalid flag, the browser message, and the capture
+// the supporting texts, the invalid flag, the browser message, and the event
 // handlers that feed them. `rootRef` is the element the handlers are bound on.
 export function useFieldState(rootRef: Readonly<Ref<HTMLElement | null>>) {
     const supportingTextIds = ref<string[]>([]);
@@ -132,6 +132,10 @@ export function useFieldState(rootRef: Readonly<Ref<HTMLElement | null>>) {
         return !!target && 'validity' in target;
     }
 
+    // Bound in the bubble phase, after the control's own v-model listener. In the
+    // capture phase, clearing the invalid flag scheduled a re-render that ran at the
+    // microtask checkpoint between the two listeners, and v-model's beforeUpdate
+    // wrote the stale model back: the first keystroke after a rejection was lost.
     function onInput(event: Event) {
         if (isValidatable(event.target)) {
             syncValidity(event.target);

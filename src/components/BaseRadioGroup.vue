@@ -53,7 +53,7 @@ defineExpose({
 <template>
     <fieldset ref="fieldset" v-bind="$attrs" :aria-describedby="describedBy"
               :aria-invalid="ariaInvalid" @invalid.capture="standalone && onInvalid($event)"
-              @input.capture="standalone && onInput($event)" @change.capture="standalone && onInput($event)">
+              @input="standalone && onInput($event)" @change="standalone && onInput($event)">
         <legend v-if="legend">{{ legend }}</legend>
         <slot/>
     </fieldset>

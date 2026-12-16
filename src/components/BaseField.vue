@@ -54,8 +54,7 @@ defineExpose({
 </script>
 
 <template>
-    <div v-bind="rootAttrs" ref="root" @invalid.capture="onInvalid" @input.capture="onInput"
-         @change.capture="onInput">
+    <div v-bind="rootAttrs" ref="root" @invalid.capture="onInvalid" @input="onInput" @change="onInput">
         <slot :id="fieldId" :described-by="describedBy" :invalid="invalidated" :message="validationMessage"/>
     </div>
 </template>
