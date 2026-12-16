@@ -233,11 +233,19 @@
     color: var(--vp-c-text-2);
 }
 
-/* The demo sits directly above the source that produced it. */
-.demo + div[class*='language-'] {
+/* The demo sits directly above the source that produced it.
+   `.ff-theme .vp-doc` outweighs the theme's own code block margin and radius. */
+.ff-theme .vp-doc .demo + div[class*='language-'] {
     margin-top: 0;
     margin-bottom: 2rem;
     border: 1px solid var(--vp-c-divider);
     border-top: 1px solid var(--vp-c-divider);
     border-radius: 0 0 8px 8px;
+}
+
+/* Wide API tables scroll inside their own box on a narrow screen instead of
+   pushing the whole page sideways. */
+.ff-theme .vp-doc table {
+    display: block;
+    overflow-x: auto;
 }
