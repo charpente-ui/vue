@@ -7,6 +7,7 @@ import type { SelectOption, SelectOptionGroup, SelectOptionItem, ValidationRule 
 type SelectValue = string | number | (string | number)[] | undefined;
 
 defineOptions({
+    name: 'CSelect',
     inheritAttrs: false
 });
 

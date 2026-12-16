@@ -5,6 +5,7 @@ import { useCustomValidity } from './internal/validity';
 import type { ValidationRule } from '../types';
 
 defineOptions({
+    name: 'CFile',
     inheritAttrs: false
 });
 

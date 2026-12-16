@@ -3,6 +3,7 @@ import { computed, useAttrs, useTemplateRef } from 'vue';
 import { useGeneratedId } from './internal/id';
 
 defineOptions({
+    name: 'CForm',
     inheritAttrs: false
 });
 

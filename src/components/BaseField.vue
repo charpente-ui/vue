@@ -2,9 +2,11 @@
 import { computed, inject, provide, readonly, useAttrs, useTemplateRef } from 'vue';
 import { useGeneratedId } from './internal/id';
 import { fieldKey } from './internal/keys';
+import type { FieldContext } from './internal/keys';
 import { useFieldState } from './internal/field';
 
 defineOptions({
+    name: 'CField',
     inheritAttrs: false
 });
 
@@ -43,6 +45,13 @@ const rootAttrs = computed(() => {
 // its exposed refs and a validation text written inside it.
 const controlInvalid = parentField?.groupItem ? computed(() => false) : invalidated;
 
+// A rule re-checks after the events have crossed the tree, so its report goes to
+// every enclosing field: a group judged by a rule on its items must hear it too.
+function syncEveryField(control: Parameters<FieldContext['syncValidity']>[0]) {
+    syncValidity(control);
+    parentField?.syncValidity(control);
+}
+
 provide(fieldKey, {
     id: fieldId,
     describedBy,
@@ -50,12 +59,7 @@ provide(fieldKey, {
     validationMessage,
     registerSupportingText,
     unregisterSupportingText,
-    // A rule re-checks after the events have crossed the tree, so its report goes to
-    // every enclosing field: a group judged by a rule on its items must hear it too.
-    syncValidity(control) {
-        syncValidity(control);
-        parentField?.syncValidity(control);
-    }
+    syncValidity: syncEveryField
 });
 
 defineExpose({

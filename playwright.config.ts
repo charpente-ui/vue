@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Its own port, so a playground already open in dev (Vite locks one dev process
+// per project) does not keep the suite from starting.
+const devServer = 'npm run dev -- --port 5183 --strictPort --bypass-lock';
+
 export default defineConfig({
     testDir: './e2e',
     fullyParallel: true,
@@ -29,9 +33,7 @@ export default defineConfig({
         }
     ],
     webServer: {
-        // Its own port, so a playground already open in dev (Vite locks one dev
-        // process per project) does not keep the suite from starting.
-        command: 'npm run dev -- --port 5183 --strictPort --bypass-lock',
+        command: devServer,
         url: 'http://localhost:5183',
         reuseExistingServer: !process.env.CI
     }

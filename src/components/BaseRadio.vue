@@ -8,6 +8,7 @@ import { useCustomValidity } from './internal/validity';
 import type { ValidationRule } from '../types';
 
 defineOptions({
+    name: 'CRadio',
     inheritAttrs: false
 });
 

@@ -4,6 +4,7 @@ import { checkboxGroupKey, fieldKey } from './internal/keys';
 import { useFieldGroup } from './internal/field';
 
 defineOptions({
+    name: 'CCheckboxGroup',
     inheritAttrs: false
 });
 

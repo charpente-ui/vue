@@ -4,6 +4,7 @@ import { isDev } from './internal/env';
 import { checkboxGroupKey, fieldKey, radioGroupKey } from './internal/keys';
 
 defineOptions({
+    name: 'CLabel',
     inheritAttrs: false
 });
 

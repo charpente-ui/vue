@@ -4,6 +4,7 @@ import type { Component, ComponentPublicInstance } from 'vue';
 import { toElement } from './internal/element';
 
 defineOptions({
+    name: 'CButton',
     inheritAttrs: false
 });
 

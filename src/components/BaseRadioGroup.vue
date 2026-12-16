@@ -5,6 +5,7 @@ import { fieldKey, radioGroupKey } from './internal/keys';
 import { useFieldGroup } from './internal/field';
 
 defineOptions({
+    name: 'CRadioGroup',
     inheritAttrs: false
 });
 

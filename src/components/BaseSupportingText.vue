@@ -6,6 +6,7 @@ import { useGeneratedId } from './internal/id';
 import { fieldKey } from './internal/keys';
 
 defineOptions({
+    name: 'CSupportingText',
     inheritAttrs: false
 });
 
