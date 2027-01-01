@@ -69,8 +69,8 @@ out of `$attrs`, and a native event name is not the library's to take.
 
 All of them land on the `<form>`: `autocomplete`, `name`, `class`… An explicit `id` wins over the generated one.
 `novalidate` is set for you when `validate` is on,
-so the browser's bubbles never appear. Passing `novalidate` yourself keeps it, which is how you turn the native
-constraints off without opting into `validate`; `:novalidate="false"` is the way to remove it again.
+so the browser's bubbles never appear. Passing `novalidate` yourself, or `noValidate`, keeps it, which is how you
+turn the native constraints off without opting into `validate`; `:novalidate="false"` is the way to remove it again.
 
 ::: warning `action`, `method` and `target` are inert.
 They are rendered on the `<form>`, but `CForm` calls `preventDefault()` on every submission, so the browser never

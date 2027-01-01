@@ -52,6 +52,7 @@ This is the rule that governs everything else:
 | Fixing the value afterwards           | The message clears as they type                         |
 | Breaking it again afterwards          | The message comes back immediately                      |
 | After a reset                         | Back to silence                                         |
+| Disabled, readonly or removed         | Its error clears: the browser no longer validates it    |
 
 So a malformed email stays silent until the form is submitted. If you need it flagged sooner, call `checkValidity()`
 on the control yourself — through the element the component [exposes](/components/input#exposed) — for
@@ -214,7 +215,8 @@ three at once:
 | `CSelect`             | `string \| number \| (string \| number)[] \| undefined` |
 | `CRadio`              | `unknown`                                               |
 
-A `CInput`, `CTextarea` or `CSelect` bound to `null` hands the rule `undefined`: both mean an empty field.
+A `CInput`, `CTextarea` or `CSelect` bound to `null` hands the rule `undefined`: both mean an empty field. A `CCheckbox` in a
+`CCheckboxGroup` bound to `null` receives `[]`.
 
 So on a checkbox, a select or a radio, a rule has to narrow the value before using it — even when you know which shape
 it will be:
@@ -404,3 +406,7 @@ after the triggering event has already been dispatched.
 A `CRadioGroup` or `CCheckboxGroup` without a `CField` around it listens the same way, on its `<fieldset>`: `invalid`
 in the capture phase, `input` and `change` as they bubble. Calling `stopPropagation()` on a control's `input` or
 `change` therefore keeps the field from re-checking it.
+
+A Charpente control that is disabled, readonly or unmounted stops counting, since the browser no longer validates it.
+Two cases are only re-checked at the next `input` or `change` event in the field: a control disabled solely through an
+ancestor `<fieldset disabled>`, and a native or third-party control removed from the field.

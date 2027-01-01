@@ -144,7 +144,8 @@ The `default` slot holds the label, the control and its supporting texts, and re
 | `message`     | `string`              | The browser's localized validation message, or `''`                   |
 
 `invalid` only turns on when the browser rejects a control (on submit or `checkValidity()`), then follows it live, and
-turns off on a form reset.
+turns off on a form reset, or when the control is disabled, made readonly or removed: see
+[Under the hood](/guide/validation#under-the-hood).
 
 ### Attributes
 

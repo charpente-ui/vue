@@ -195,9 +195,9 @@ control.value?.el?.focus();
 
 #### Model
 
-| Binding   | Type                           | Default | Description                                                            |
-|-----------|--------------------------------|---------|------------------------------------------------------------------------|
-| `v-model` | `(string \| number)[] \| null` | `[]`    | Values of every checked descendant; `null` is read as an empty list |
+| Binding   | Type                           | Default | Description                                                                        |
+|-----------|--------------------------------|---------|------------------------------------------------------------------------------------|
+| `v-model` | `(string \| number)[] \| null` | `[]`    | Values of every checked descendant; `null` is read as an empty list, never emitted |
 
 #### Slots
 
