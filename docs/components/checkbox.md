@@ -153,6 +153,10 @@ Leave it out and no `name` is emitted at all — see [Why no name is generated](
 Inside a group, the group's model takes over: a `v-model` on the checkbox itself is ignored, with a warning in
 development.
 
+`CCheckbox` binds a boolean or an array: `true-value` and `false-value` are not supported, and make Vue log an invalid
+prop type warning on `modelValue`. To store other values, such as `'yes'` and `'no'`, map the boolean in your app with a
+writable `computed`.
+
 ::: tip
 Standalone, `CCheckbox` accepts any `value`: strings, numbers, booleans, objects. Vue matches it against the model with
 a loose, structural equality, exactly as `v-model` does on a native checkbox. Inside a group the model is typed
