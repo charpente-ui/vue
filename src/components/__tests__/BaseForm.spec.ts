@@ -105,6 +105,62 @@ describe('BaseForm', () => {
         expect(wrapper.attributes('novalidate')).toBeUndefined();
     });
 
+    it.each([
+        [
+            true,
+            true
+        ],
+        [
+            '',
+            true
+        ],
+        [
+            false,
+            false
+        ]
+    ])('reads noValidate passed in camelCase as %j', (noValidate, expected) => {
+        const wrapper = mount(BaseForm, {
+            attrs: {
+                noValidate
+            }
+        });
+
+        expect((wrapper.element as HTMLFormElement).noValidate).toBe(expected);
+    });
+
+    it('keeps validate in charge when a camelCase noValidate changes', async () => {
+        const wrapper = mount(BaseForm, {
+            props: {
+                validate: true
+            },
+            attrs: {
+                noValidate: true
+            }
+        });
+
+        await wrapper.setProps({ noValidate: false } as Record<string, unknown>);
+
+        expect((wrapper.element as HTMLFormElement).noValidate).toBe(true);
+    });
+
+    it('renders attributes added after mount', async () => {
+        const wrapper = mount({
+            components: {
+                BaseForm
+            },
+            data: () => ({
+                late: {}
+            }),
+            template: '<BaseForm v-bind="late"/>'
+        });
+
+        await wrapper.setData({ late: { 'data-later': 'yes',
+            class: 'later' } });
+
+        expect(wrapper.attributes('data-later')).toBe('yes');
+        expect(wrapper.classes()).toContain('later');
+    });
+
     it('blocks submit and focuses the first invalid control when validating', async () => {
         const wrapper = mount(BaseForm, {
             props: {

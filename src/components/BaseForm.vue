@@ -43,10 +43,22 @@ const noValidate = computed<true | undefined>(() => {
         return true;
     }
 
-    const passed = attrs.novalidate;
+    const passed = attrs.novalidate ?? attrs.noValidate;
 
     return passed === undefined || passed === null || passed === false ? undefined : true;
 });
+
+// The camelCase spelling would also reach the DOM property on its own and, on a
+// later update, override the attribute resolved above.
+// A function, not a computed: spreading empty `attrs` reads no key, so a computed would
+// never see an attribute added later.
+function formAttrs() {
+    const rest = { ...attrs };
+
+    delete rest.noValidate;
+
+    return rest;
+}
 
 // Per the HTML spec the no-validate state belongs to the submitter as much as
 // to the form: a `formnovalidate` button skips validation for its own
@@ -91,7 +103,7 @@ defineExpose({
 </script>
 
 <template>
-    <form v-bind="$attrs" :id="formId" ref="form" :novalidate="noValidate" @submit.prevent="handleSubmit">
+    <form v-bind="formAttrs()" :id="formId" ref="form" :novalidate="noValidate" @submit.prevent="handleSubmit">
         <slot/>
     </form>
 </template>
