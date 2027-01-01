@@ -13,37 +13,20 @@ Vue 3.5+, TypeScript, Vite (ESM build, Vue externalized, declarations via `vite-
 ## Commands
 
 - `npm run dev` / `build` / `lint` / `npm run test` (unit) / `npm run test:e2e` (Chromium, fast) / `npm run test:e2e:all` (Chromium, Firefox, WebKit — what CI runs)
-- `npm run test:coverage`: threshold 90% lines/functions/branches/statements, blocking.
+- `npm run test:coverage`: threshold 100% lines/functions/branches/statements, blocking.
 - `npx eslint --fix <file1> <file2>`: ALWAYS run it on modified files after code changes, not `npm run lint` on the whole project.
 - `npx vitest run src/components/__tests__/BaseButton.spec.ts`: run a single test file.
 
-## Orchestration (IMPORTANT)
+## Workflow
 
-The main session acts as project manager. Its model is `opusplan` (shared default in `.claude/settings.json`, medium effort): **Opus in Plan Mode, Sonnet otherwise**, so use Plan Mode (Shift+Tab) to discuss, plan and write briefs. Each developer may override the model and effort with `/init-local` (writes `.claude/settings.local.json`) or in session with `/model` (`opus` = Opus everywhere, `sonnet`) and `/effort`. Execution goes to two subagents: **`implementer`** (Sonnet: code, dependencies, build/lint/tests) and **`git-operator`** (Haiku: all git writes, nothing else).
-
-The main session discusses, plans, briefs and verifies. It does not write code (except the shortcut below) or run git write commands. It may read/search and edit `CLAUDE.md`, `CLAUDE.local.md` and `.claude/`.
-
-**Brief** = goal, branch, relevant files (exact paths, line ranges when known), constraints, acceptance criteria.
-
-**Small-change shortcut**: a trivial change (up to 3 files, about 30 changed lines in total, no logic: typo, text, comment, rename, static config value) may be made directly by the main session, without a brief. The branch rule, the human checkpoint and `git-operator` for the commit still apply. If it turns out to need logic, switch back to the full workflow.
-
-### Workflow
-1. Before any code, check the branch (injected at session start; `git status` only if it may have changed) and **ask the user**: stay on it, or create a new one (`type/short-description`, created by `git-operator` from `develop` after approval, fetch first; another base only if the user names it)? Never work directly on `main` or `develop`. Ask once per task; skip if the user already stated the branch.
-2. Delegate to `implementer`.
-3. Verify in proportion to the risk. Trivial change: `git diff --stat`, `git status`, and the lint/typecheck/test results from the `implementer` report. Logic, security or data change: also read the relevant diffs in full and check `git log` (`implementer` must not have staged or committed). Never re-read files or re-run checks the report already covers.
-4. If anything is off, send `implementer` a precise fix list (file, problem, expected outcome). The main session does not fix code itself. Max 3 loops, then escalate to the user.
-5. Update `CLAUDE.local.md` (and `decisions.md` if a team-wide decision was made). **Human checkpoint**: show a short summary (changes, files, test results, risks, proposed commit message) and wait for approval, unless the user asked for automatic commits. Then ask `git-operator` to commit (files + message; `decisions.md`, the active audit file and any `.claude/context/branches/<branch>.md` when changed). `CLAUDE.local.md` is never committed. After the commit, suggest `/clear` if the next task is unrelated.
-
-### Parallelism
-- Every subagent call reloads `CLAUDE.md` and starts a fresh context: do not delegate what costs less to do directly, and group related work in one brief.
-- Several `implementer` in parallel only for clearly independent tasks on disjoint files; verify after all have returned.
-- Never `git-operator` in parallel: one atomic commit per task, one call listing all the commits when several tasks were verified in the same session.
+The Brigade 2.0 plugin drives the work: roles, skills and commits; project options are in `.claude/brigade.json`.
+Never work directly on `main` or `develop`.
 
 ## Context
 
 - **Session start**: before the first coding task of a session (not for a plain question or discussion), use the `session-start` skill. Never start coding before the user has confirmed the situation.
 - **Pause / handoff**: when the user pauses ("pause", "handoff", or the equivalent in their language), or starts another task while one is unfinished, use the `pause-handoff` skill.
-- **Audits**: after any audit and BEFORE any fix, use the `audit` skill to write the audit file. It is committed like the code (shared across sessions and developers).
+- **Audits**: after any audit and BEFORE any fix, use the `brigade:audit` skill to write the audit file. It is committed like the code (shared across sessions and developers).
 - **Team decisions** (imported at every session start):
 @.claude/context/decisions.md
   When a decision binds the whole team (lib/pattern choice, convention, rejected alternative), add it there right away: one line, what + why. Check it before proposing an architectural change. Keep the file under ~30 lines (imports are loaded in full): move details and replaced decisions to `.claude/context/decisions-archive.md` (NOT imported), never delete without archiving.
@@ -91,7 +74,7 @@ The main session discusses, plans, briefs and verifies. It does not write code (
 
 ## Git
 
-- Only `git-operator` writes or syncs (branch, add, commit, pull, push, rebase, merge, stash, tag). Everyone else may only read history (`status`, `diff`, `log`, `show`, `blame`).
+- Only `brigade:aboyeur` writes or syncs (branch, add, commit, pull, push, rebase, merge, stash, tag). Everyone else may only read history (`status`, `diff`, `log`, `show`, `blame`).
 - Base branch: `develop` by default. Exceptions (hotfix from `main`, work stacked on another feature) are decided by the user and recorded in `CLAUDE.local.md`. Hotfix from `main` (when `main` is not the base): remind the user it must also reach `develop`. Stacked branch: when the parent merges, remind the user to retarget or rebase.
 - One branch per feature, never commit directly to `main` or `develop`. Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`, `test:`), enforced by commitlint + husky. `docs/` changes use `docs(...)`, never `fix`. `semantic-release` runs from `main` (pre-releases from `beta`).
 - `git push` only on the user's explicit request.
