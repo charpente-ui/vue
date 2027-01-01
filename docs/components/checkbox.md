@@ -156,7 +156,7 @@ development.
 ::: tip
 Standalone, `CCheckbox` accepts any `value`: strings, numbers, booleans, objects. Vue matches it against the model with
 a loose, structural equality, exactly as `v-model` does on a native checkbox. Inside a group the model is typed
-`(string | number)[]`; stick to those types there.
+`(string | number)[] | null`; stick to those types there.
 :::
 
 #### Attributes
@@ -191,9 +191,9 @@ control.value?.el?.focus();
 
 #### Model
 
-| Binding   | Type                   | Default | Description                        |
-|-----------|------------------------|---------|------------------------------------|
-| `v-model` | `(string \| number)[]` | `[]`    | Values of every checked descendant |
+| Binding   | Type                           | Default | Description                                                            |
+|-----------|--------------------------------|---------|------------------------------------------------------------------------|
+| `v-model` | `(string \| number)[] \| null` | `[]`    | Values of every checked descendant; `null` is read as an empty list |
 
 #### Slots
 

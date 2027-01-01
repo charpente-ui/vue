@@ -12,8 +12,17 @@ defineProps<{
     legend?: string;
 }>();
 
-const model = defineModel<(string | number)[]>({
+const model = defineModel<(string | number)[] | null>({
     default: () => []
+});
+
+// The items need an array: with `null`, a native checkbox `v-model` toggles a boolean.
+// Normalized on read only, so nothing is emitted until the user checks a box.
+const checked = computed({
+    get: () => model.value ?? [],
+    set: (value: (string | number)[]) => {
+        model.value = value;
+    }
 });
 
 const attrs = useAttrs();
@@ -39,7 +48,7 @@ const name = computed(() => {
 });
 
 provide(checkboxGroupKey, {
-    model,
+    model: checked,
     name
 });
 

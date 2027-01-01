@@ -38,6 +38,52 @@ describe('BaseRadioGroup', () => {
         expect(wrapper.find('.child').exists()).toBe(true);
     });
 
+    it.each([
+        [
+            'boolean',
+            true,
+            false
+        ],
+        [
+            'object',
+            { id: 1 },
+            { id: 2 }
+        ],
+        [
+            'null',
+            null,
+            'some'
+        ]
+    ])('selects among %s values without a Vue warning', async (_, first, second) => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const wrapper = mount(BaseRadioGroup, {
+            props: {
+                // A copy: an object value is matched by structure, not by reference.
+                'modelValue': structuredClone(first),
+                'onUpdate:modelValue': (value: unknown) => wrapper.setProps({
+                    modelValue: value
+                })
+            },
+            slots: {
+                default: () => [
+                    h(BaseRadio, { value: first }),
+                    h(BaseRadio, { value: second })
+                ]
+            }
+        });
+        const inputs = wrapper.findAll('input');
+
+        expect(inputs[0].element.checked).toBe(true);
+        expect(inputs[1].element.checked).toBe(false);
+
+        await inputs[1].setValue(true);
+
+        expect(wrapper.props('modelValue')).toEqual(second);
+        expect(inputs[1].element.checked).toBe(true);
+        expect(warn).not.toHaveBeenCalled();
+        warn.mockRestore();
+    });
+
     it('shares the v-model with child radios', async () => {
         const wrapper = mount({
             components: { BaseRadioGroup,

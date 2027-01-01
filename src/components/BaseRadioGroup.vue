@@ -13,7 +13,10 @@ defineProps<{
     legend?: string;
 }>();
 
-const model = defineModel<string | number>();
+// Any value, as on a standalone CRadio. Not `unknown`: an app's annotated handler, such as
+// `(value: string) => void` on `@update:modelValue`, would stop compiling under strictFunctionTypes.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const model = defineModel<any>();
 const attrs = useAttrs();
 const fieldsetRef = useTemplateRef('fieldset');
 const generatedName = useGeneratedId();

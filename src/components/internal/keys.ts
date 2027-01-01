@@ -1,14 +1,15 @@
-import type { InjectionKey, ModelRef, ComputedRef, Ref } from 'vue';
+import type { InjectionKey, ModelRef, ComputedRef, Ref, WritableComputedRef } from 'vue';
 
 export interface RadioGroupContext {
-    model: ModelRef<string | number | undefined>
+    // Typed by CRadioGroup, which accepts any value.
+    model: ModelRef<unknown>
     name: ComputedRef<string>
 }
 
 export const radioGroupKey: InjectionKey<RadioGroupContext> = Symbol('CRadioGroup');
 
 export interface CheckboxGroupContext {
-    model: ModelRef<(string | number)[]>
+    model: WritableComputedRef<(string | number)[]>
     name: ComputedRef<string | undefined>
 }
 

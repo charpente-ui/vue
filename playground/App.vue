@@ -171,6 +171,8 @@ const focusTarget = ref<{ el: HTMLInputElement | null } | null>(null);
 // Form state that starts empty as null, as a store or an API often hands it.
 const nullableCity = ref<string | null>(null);
 const nullableSize = ref<string | null>(null);
+const nullableTags = ref<string[] | null>(null);
+const newsletter = ref<boolean | null>(null);
 // Owned state, not derived: v-model:indeterminate is told when a click clears it.
 const mixed = ref(true);
 const mixedChecked = ref(false);
@@ -1213,6 +1215,36 @@ const { outline, current, shown, matching, jump } = useOutline(activeTab, query)
                             </CField>
                             <CButton @click="nullableCity = null; nullableSize = null">Clear to null</CButton>
                             <p class="value">Value: <code>{{ JSON.stringify([nullableCity, nullableSize]) }}</code></p>
+                        </div>
+                    </section>
+
+                    <section class="card" data-testid="sc-group-models">
+                        <h2>Groups — a null list and boolean radios</h2>
+                        <div class="example">
+                            <CCheckboxGroup v-model="nullableTags" legend="Tags">
+                                <CField class="check-row">
+                                    <CCheckbox value="a"/>
+                                    <CLabel>Alpha</CLabel>
+                                </CField>
+                                <CField class="check-row">
+                                    <CCheckbox value="b"/>
+                                    <CLabel>Beta</CLabel>
+                                </CField>
+                            </CCheckboxGroup>
+                            <p class="value">Tags: <code data-testid="tags-value">{{ JSON.stringify(nullableTags) }}</code></p>
+                            <CRadioGroup v-model="newsletter" legend="Newsletter">
+                                <CField class="check-row">
+                                    <CRadio :value="true"/>
+                                    <CLabel>Yes</CLabel>
+                                </CField>
+                                <CField class="check-row">
+                                    <CRadio :value="false"/>
+                                    <CLabel>No</CLabel>
+                                </CField>
+                            </CRadioGroup>
+                            <p class="value">
+                                Newsletter: <code data-testid="newsletter-value">{{ JSON.stringify(newsletter) }}</code>
+                            </p>
                         </div>
                     </section>
 

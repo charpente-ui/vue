@@ -98,3 +98,22 @@ test('the legend prop names a checkbox group', async ({ page }) => {
     await expect(page.getByRole('group', { name: 'Tags' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Tags' }).getByRole('checkbox').first()).toBeVisible();
 });
+
+test('a group holds a boolean value', async ({ page }) => {
+    await page.getByRole('button', { name: 'Scenarios' }).click();
+
+    const card = page.getByTestId('sc-group-models');
+    const yes = card.getByRole('radio', { name: 'Yes' });
+    const no = card.getByRole('radio', { name: 'No' });
+    const value = card.getByTestId('newsletter-value');
+
+    await expect(yes).not.toBeChecked();
+    await expect(no).not.toBeChecked();
+
+    await no.check();
+    await expect(value).toHaveText('false');
+
+    await yes.check();
+    await expect(value).toHaveText('true');
+    await expect(no).not.toBeChecked();
+});

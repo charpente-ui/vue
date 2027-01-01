@@ -125,10 +125,8 @@ Inside a group, the group's model takes over: a `v-model` on the radio itself is
 development.
 
 ::: tip
-Standalone, `CRadio` accepts any `value`, booleans and objects included. Vue matches it against the model with a loose,
-structural equality, exactly as `v-model` does on a native radio. Inside a group the model is typed `string | number`;
-stick to those types there, as TypeScript cannot enforce it on the `value` prop without dropping standalone object
-support.
+`CRadio` accepts any `value`, booleans and objects included, standalone or inside a group. Vue matches it against the
+model with a loose, structural equality, exactly as `v-model` does on a native radio.
 :::
 
 #### Attributes
@@ -162,9 +160,9 @@ control.value?.el?.focus();
 
 #### Model
 
-| Binding   | Type               | Default | Description                 |
-|-----------|--------------------|---------|-----------------------------|
-| `v-model` | `string \| number` | —       | Value of the selected radio |
+| Binding   | Type  | Default | Description                 |
+|-----------|-------|---------|-----------------------------|
+| `v-model` | `any` | —       | Value of the selected radio |
 
 #### Slots
 
