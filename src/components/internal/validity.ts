@@ -1,4 +1,4 @@
-import { computed, inject, onUpdated, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, onUpdated, watch } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
 import { fieldKey } from './keys';
 import type { ValidatableElement, ValidationRule } from '../../types';
@@ -127,5 +127,18 @@ export function useCustomValidity<Value, Element extends ValidatableElement>(
         }
 
         apply(element, message);
+    });
+
+    // Before the unmount, while the template ref still holds the element.
+    onBeforeUnmount(() => {
+        const element = elementRef.value;
+
+        // Same type guard as above.
+        /* v8 ignore next 3 */
+        if (!element) {
+            return;
+        }
+
+        field?.forgetControl(element);
     });
 }

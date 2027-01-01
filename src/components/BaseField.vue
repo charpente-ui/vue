@@ -22,6 +22,7 @@ const {
     registerSupportingText,
     unregisterSupportingText,
     syncValidity,
+    forgetControl,
     onInvalid,
     onInput
 } = useFieldState(rootRef);
@@ -56,6 +57,11 @@ function syncEveryField(control: Parameters<FieldContext['syncValidity']>[0]) {
     parentField?.syncValidity(control);
 }
 
+function forgetEveryControl(control: Parameters<FieldContext['forgetControl']>[0]) {
+    forgetControl(control);
+    parentField?.forgetControl(control);
+}
+
 provide(fieldKey, {
     id: fieldId,
     describedBy,
@@ -63,7 +69,8 @@ provide(fieldKey, {
     validationMessage,
     registerSupportingText,
     unregisterSupportingText,
-    syncValidity: syncEveryField
+    syncValidity: syncEveryField,
+    forgetControl: forgetEveryControl
 });
 
 defineExpose({

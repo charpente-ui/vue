@@ -112,6 +112,13 @@ export function useFieldState(rootRef: Readonly<Ref<HTMLElement | null>>) {
         validationMessage.value = control.validationMessage;
     }
 
+    // A disabled or readonly control is barred from validation, yet a custom error
+    // keeps its `validity.valid` false. Strictly `false`: a form-associated custom
+    // element may not expose `willValidate` and must still be followed.
+    function isRejected(control: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
+        return control.willValidate !== false && !control.validity.valid;
+    }
+
     // Once a control has been flagged invalid, follow its validity live so the
     // message and invalid state clear as soon as the user fixes the value. Nothing
     // happens before that first rejection: a field must not shout at a value the
@@ -122,22 +129,36 @@ export function useFieldState(rootRef: Readonly<Ref<HTMLElement | null>>) {
             return;
         }
 
-        if (!control.validity.valid) {
+        if (isRejected(control)) {
             invalidControls.add(control);
         }
 
         // Every flagged control is re-read, not only the one that fired: fixing a
         // radio makes its whole group valid without the others firing any event.
         for (const flagged of invalidControls) {
-            if (flagged.validity.valid || !rootRef.value?.contains(flagged)) {
+            if (!isRejected(flagged) || !rootRef.value?.contains(flagged)) {
                 invalidControls.delete(flagged);
             }
         }
 
         invalidated.value = invalidControls.size > 0;
-        validationMessage.value = control.validity.valid
-            ? (invalidControls.values().next().value?.validationMessage ?? '')
-            : control.validationMessage;
+        validationMessage.value = isRejected(control)
+            ? control.validationMessage
+            : firstFlaggedMessage();
+    }
+
+    function firstFlaggedMessage() {
+        return invalidControls.values().next().value?.validationMessage ?? '';
+    }
+
+    // A control that unmounts fires no event, and may be the last one in the field.
+    function forgetControl(control: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
+        if (!invalidControls.delete(control)) {
+            return;
+        }
+
+        invalidated.value = invalidControls.size > 0;
+        validationMessage.value = firstFlaggedMessage();
     }
 
     // A field is not limited to form controls: a contenteditable editor or a
@@ -222,6 +243,7 @@ export function useFieldState(rootRef: Readonly<Ref<HTMLElement | null>>) {
         registerSupportingText,
         unregisterSupportingText,
         syncValidity,
+        forgetControl,
         onInvalid,
         onInput
     };
@@ -289,7 +311,8 @@ export function useFieldGroup(fieldsetRef: Readonly<Ref<HTMLElement | null>>) {
         validationMessage: own!.validationMessage,
         registerSupportingText: own!.registerSupportingText,
         unregisterSupportingText: own!.unregisterSupportingText,
-        syncValidity: own!.syncValidity
+        syncValidity: own!.syncValidity,
+        forgetControl: own!.forgetControl
     };
 
     const describedBy = computed(() => {

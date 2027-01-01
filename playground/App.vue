@@ -271,6 +271,13 @@ const exposedForm = ref<{ el: HTMLFormElement | null } | null>(null);
 const messageField = ref<{ invalid: boolean,
     message: string } | null>(null);
 
+const lockedState = ref<'disabled' | 'readonly' | null>(null);
+const showRemovable = ref(true);
+
+function alwaysRejected() {
+    return 'Rejected by the rule.';
+}
+
 const showMisuse = ref(false);
 const misuseRadio = ref('');
 const misuseChecks = ref<string[]>([]);
@@ -1532,6 +1539,35 @@ const { outline, current, shown, matching, jump } = useOutline(activeTab, query)
                             <p class="value">
                                 Exposed: <code data-testid="field-exposed">{{ messageField?.invalid }} / {{ messageField?.message }}</code>
                             </p>
+                        </div>
+                    </section>
+
+                    <section class="card" data-testid="sc-field-release">
+                        <h2>CField — a control locked or removed after its rejection</h2>
+                        <div class="example">
+                            <CForm validate>
+                                <CField v-slot="{ invalid, message }" class="field">
+                                    <CLabel>Lockable</CLabel>
+                                    <CInput :rule="alwaysRejected" :disabled="lockedState === 'disabled'"
+                                            :readonly="lockedState === 'readonly'"/>
+                                    <p class="value">
+                                        Slot: <code data-testid="lockable-state">{{ invalid }} / {{ message }}</code>
+                                    </p>
+                                </CField>
+                                <CField v-slot="{ invalid, message }" class="field">
+                                    <template v-if="showRemovable">
+                                        <CLabel>Removable</CLabel>
+                                        <CInput required/>
+                                    </template>
+                                    <p class="value">
+                                        Slot: <code data-testid="removable-state">{{ invalid }} / {{ message }}</code>
+                                    </p>
+                                </CField>
+                                <CButton type="submit">Check both</CButton>
+                                <CButton @click="lockedState = 'disabled'">Disable</CButton>
+                                <CButton @click="lockedState = 'readonly'">Make readonly</CButton>
+                                <CButton @click="showRemovable = false">Remove</CButton>
+                            </CForm>
                         </div>
                     </section>
 

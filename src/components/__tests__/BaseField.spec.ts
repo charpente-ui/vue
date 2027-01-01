@@ -522,6 +522,269 @@ describe('BaseField', () => {
         });
     });
 
+    // A disabled or readonly control is barred from constraint validation, and a
+    // custom error still leaves its `validity.valid` false.
+    describe('with a control barred from validation', () => {
+        function mountRejected(template: string) {
+            return mount({
+                components: {
+                    BaseForm,
+                    BaseField,
+                    BaseInput
+                },
+                data: () => ({
+                    disabled: false,
+                    readonly: false,
+                    rule: () => 'Rejected.'
+                }),
+                template
+            }, { attachTo: document.body });
+        }
+
+        it.each([
+            'disabled',
+            'readonly'
+        ])('clears the field when a control rejected by a rule becomes %s', async (state) => {
+            const wrapper = mountRejected(`
+                <BaseForm validate>
+                    <BaseField v-slot="{ invalid, message }">
+                        <BaseInput :rule="rule" :disabled="disabled" :readonly="readonly"/>
+                        <span class="state">{{ invalid }}|{{ message }}</span>
+                    </BaseField>
+                </BaseForm>
+            `);
+
+            // A rule is applied once the control is in the DOM.
+            await nextTick();
+            await wrapper.find('form').trigger('submit');
+
+            expect(wrapper.find('.state').text()).toBe('true|Rejected.');
+
+            await wrapper.setData({ [state]: true });
+
+            expect(wrapper.find('.state').text()).toBe('false|');
+
+            wrapper.unmount();
+        });
+
+        it('stays invalid with the message of the control still rejected', async () => {
+            const wrapper = mountRejected(`
+                <BaseForm validate>
+                    <BaseField v-slot="{ invalid, message }">
+                        <BaseInput :rule="rule" :disabled="disabled"/>
+                        <BaseInput class="to" required/>
+                        <span class="state">{{ invalid }}|{{ message }}</span>
+                    </BaseField>
+                </BaseForm>
+            `);
+            const to = wrapper.find<HTMLInputElement>('.to');
+
+            // A rule is applied once the control is in the DOM.
+            await nextTick();
+            await wrapper.find('form').trigger('submit');
+            await wrapper.setData({ disabled: true });
+
+            expect(wrapper.find('.state').text()).toBe(`true|${to.element.validationMessage}`);
+
+            wrapper.unmount();
+        });
+    });
+
+    // A form-associated custom element may expose `validity` without `willValidate`.
+    it('keeps following a flagged control that has no willValidate', async () => {
+        const wrapper = mount(BaseField, {
+            slots: {
+                default: `
+                    <template #default="{ invalid, message }">
+                        <div class="widget"/>
+                        <span class="state">{{ invalid }}|{{ message }}</span>
+                    </template>
+                `
+            }
+        });
+        const widget = wrapper.find('.widget').element;
+
+        Object.defineProperties(widget, {
+            validity: { value: { valid: false } },
+            validationMessage: { value: 'Widget rejected.' }
+        });
+
+        widget.dispatchEvent(new Event('invalid'));
+        widget.dispatchEvent(new Event('input', { bubbles: true }));
+        await nextTick();
+
+        expect(wrapper.find('.state').text()).toBe('true|Widget rejected.');
+    });
+
+    // A removed control fires no event, and nothing else may be left to sync.
+    describe('with a flagged control removed', () => {
+        function mountRemovable(template: string) {
+            return mount({
+                components: {
+                    BaseForm,
+                    BaseField,
+                    BaseInput,
+                    BaseCheckbox,
+                    BaseCheckboxGroup
+                },
+                data: () => ({ show: true }),
+                template
+            }, { attachTo: document.body });
+        }
+
+        it('clears the field', async () => {
+            const wrapper = mountRemovable(`
+                <BaseForm validate>
+                    <BaseField v-slot="{ invalid, message }">
+                        <BaseInput v-if="show" required/>
+                        <span class="state">{{ invalid }}|{{ message }}</span>
+                    </BaseField>
+                </BaseForm>
+            `);
+
+            await wrapper.find('form').trigger('submit');
+            await wrapper.setData({ show: false });
+
+            expect(wrapper.find('.state').text()).toBe('false|');
+
+            wrapper.unmount();
+        });
+
+        it('keeps the message of the control still flagged', async () => {
+            const wrapper = mountRemovable(`
+                <BaseForm validate>
+                    <BaseField v-slot="{ invalid, message }">
+                        <BaseInput class="to" required/>
+                        <BaseInput v-if="show" class="from" :rule="() => 'Rejected.'"/>
+                        <span class="state">{{ invalid }}|{{ message }}</span>
+                    </BaseField>
+                </BaseForm>
+            `);
+            const to = wrapper.find<HTMLInputElement>('.to');
+
+            // A rule is applied once the control is in the DOM.
+            await nextTick();
+            // The removed control speaks last, so its message is the one showing.
+            to.element.dispatchEvent(new Event('invalid'));
+            wrapper.find('.from').element.dispatchEvent(new Event('invalid'));
+            await nextTick();
+
+            expect(wrapper.find('.state').text()).toBe('true|Rejected.');
+
+            await wrapper.setData({ show: false });
+
+            expect(wrapper.find('.state').text()).toBe(`true|${to.element.validationMessage}`);
+
+            wrapper.unmount();
+        });
+
+        it('clears a standalone group', async () => {
+            const wrapper = mountRemovable(`
+                <BaseForm validate>
+                    <BaseCheckboxGroup>
+                        <BaseCheckbox v-if="show" value="a" required/>
+                    </BaseCheckboxGroup>
+                </BaseForm>
+            `);
+            const fieldset = wrapper.find('fieldset');
+
+            await wrapper.find('form').trigger('submit');
+
+            expect(fieldset.attributes('aria-invalid')).toBe('true');
+
+            await wrapper.setData({ show: false });
+
+            expect(fieldset.attributes('aria-invalid')).toBeUndefined();
+            expect(fieldset.attributes('data-invalid')).toBeUndefined();
+
+            wrapper.unmount();
+        });
+
+        it('clears the enclosing field too', async () => {
+            const wrapper = mountRemovable(`
+                <BaseForm validate>
+                    <BaseField v-slot="{ invalid, message }">
+                        <BaseField>
+                            <BaseInput v-if="show" required/>
+                        </BaseField>
+                        <span class="state">{{ invalid }}|{{ message }}</span>
+                    </BaseField>
+                </BaseForm>
+            `);
+
+            await wrapper.find('form').trigger('submit');
+            await wrapper.setData({ show: false });
+
+            expect(wrapper.find('.state').text()).toBe('false|');
+
+            wrapper.unmount();
+        });
+
+        it('clears a group inside a field', async () => {
+            const wrapper = mountRemovable(`
+                <BaseForm validate>
+                    <BaseField v-slot="{ invalid, message }">
+                        <BaseCheckboxGroup>
+                            <BaseCheckbox v-if="show" value="a" required/>
+                        </BaseCheckboxGroup>
+                        <span class="state">{{ invalid }}|{{ message }}</span>
+                    </BaseField>
+                </BaseForm>
+            `);
+
+            await wrapper.find('form').trigger('submit');
+            await wrapper.setData({ show: false });
+
+            expect(wrapper.find('.state').text()).toBe('false|');
+            expect(wrapper.find('fieldset').attributes('aria-invalid')).toBeUndefined();
+
+            wrapper.unmount();
+        });
+
+        it('clears a standalone group from a field around one item', async () => {
+            const wrapper = mountRemovable(`
+                <BaseForm validate>
+                    <BaseCheckboxGroup>
+                        <BaseField>
+                            <BaseCheckbox v-if="show" value="a" required/>
+                        </BaseField>
+                    </BaseCheckboxGroup>
+                </BaseForm>
+            `);
+            const fieldset = wrapper.find('fieldset');
+
+            await wrapper.find('form').trigger('submit');
+
+            expect(fieldset.attributes('aria-invalid')).toBe('true');
+
+            await wrapper.setData({ show: false });
+
+            expect(fieldset.attributes('aria-invalid')).toBeUndefined();
+
+            wrapper.unmount();
+        });
+
+        it('does not flag the control swapped in before its own rejection', async () => {
+            const wrapper = mountRemovable(`
+                <BaseForm validate>
+                    <BaseField v-slot="{ invalid, message }">
+                        <BaseInput v-if="show" required/>
+                        <BaseInput v-else type="email" required/>
+                        <span class="state">{{ invalid }}|{{ message }}</span>
+                    </BaseField>
+                </BaseForm>
+            `);
+
+            await wrapper.find('form').trigger('submit');
+            await wrapper.setData({ show: false });
+
+            expect(wrapper.find('.state').text()).toBe('false|');
+            expect(wrapper.find('input').attributes('aria-invalid')).toBeUndefined();
+
+            wrapper.unmount();
+        });
+    });
+
     // An app filling a field itself — an address lookup, a restored draft —
     // fires no input event. The field must still notice the value now passes,
     // whichever control it holds.

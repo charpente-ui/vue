@@ -43,3 +43,33 @@ test('a contenteditable widget inside a rejected field breaks nothing', async ({
     await expect(card.getByTestId('slot-state')).toHaveText(/^true \/ ./);
     expect(errors).toEqual([]);
 });
+
+// A control barred from validation keeps its custom error in the browser, but the
+// form no longer judges it, so neither may the field.
+for (const button of [
+    'Disable',
+    'Make readonly'
+]) {
+    test(`a rejected field is cleared by "${button}"`, async ({ page }) => {
+        const card = page.getByTestId('sc-field-release');
+
+        await card.getByRole('button', { name: 'Check both' }).click();
+        await expect(card.getByTestId('lockable-state')).toHaveText('true / Rejected by the rule.');
+
+        await card.getByRole('button', { name: button }).click();
+
+        await expect(card.getByTestId('lockable-state')).toHaveText('false /');
+        await expect(card.getByRole('textbox', { name: 'Lockable' })).not.toHaveAttribute('aria-invalid');
+    });
+}
+
+test('a rejected field is cleared when its flagged control is removed', async ({ page }) => {
+    const card = page.getByTestId('sc-field-release');
+
+    await card.getByRole('button', { name: 'Check both' }).click();
+    await expect(card.getByTestId('removable-state')).toHaveText(/^true \/ ./);
+
+    await card.getByRole('button', { name: 'Remove' }).click();
+
+    await expect(card.getByTestId('removable-state')).toHaveText('false /');
+});
