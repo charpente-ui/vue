@@ -1107,7 +1107,7 @@ const { outline, current, shown, matching, jump } = useOutline(activeTab, query)
                                 <CField v-slot="{ invalid }" class="field range-field">
                                     <CLabel>Stay</CLabel>
                                     <CInput placeholder="From" required :class="{ 'is-invalid': invalid }"/>
-                                    <CInput placeholder="To" required :class="{ 'is-invalid': invalid }"/>
+                                    <CInput id="stay-to" placeholder="To" required :class="{ 'is-invalid': invalid }"/>
                                     <CSupportingText validation class="value">
                                         Both dates are required.
                                     </CSupportingText>
@@ -1618,6 +1618,11 @@ const { outline, current, shown, matching, jump } = useOutline(activeTab, query)
                                     <CRadio value="z" aria-label="Zed"/>
                                     <CLabel>Zed</CLabel>
                                 </CRadioGroup>
+                                <CField>
+                                    <CLabel>Two controls in one field</CLabel>
+                                    <CInput/>
+                                    <CInput/>
+                                </CField>
                             </template>
                         </div>
                     </section>

@@ -26,6 +26,11 @@ beforeEach(() => {
     });
 });
 
+// For the tests whose point is a field holding two controls.
+function silenceWarnings() {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+}
+
 afterEach(() => {
     vi.restoreAllMocks();
 });
@@ -436,6 +441,8 @@ describe('BaseField', () => {
 
     describe('with several controls', () => {
         function mountRange() {
+            silenceWarnings();
+
             return mount({
                 components: {
                     BaseForm,
@@ -475,6 +482,8 @@ describe('BaseField', () => {
         });
 
         it('stops counting a control removed from the field', async () => {
+            silenceWarnings();
+
             const wrapper = mount({
                 components: {
                     BaseForm,
@@ -568,6 +577,8 @@ describe('BaseField', () => {
         });
 
         it('stays invalid with the message of the control still rejected', async () => {
+            silenceWarnings();
+
             const wrapper = mountRejected(`
                 <BaseForm validate>
                     <BaseField v-slot="{ invalid, message }">
@@ -651,6 +662,8 @@ describe('BaseField', () => {
         });
 
         it('keeps the message of the control still flagged', async () => {
+            silenceWarnings();
+
             const wrapper = mountRemovable(`
                 <BaseForm validate>
                     <BaseField v-slot="{ invalid, message }">

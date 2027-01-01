@@ -38,8 +38,9 @@ test('the scenarios trip no development warning until the misuse examples mount'
     await expect(page.getByRole('group', { name: 'Unlinked label' })).toBeVisible();
 
     // One warning per misuse, each naming what to do instead.
-    await expect.poll(() => warnings.length).toBe(3);
+    await expect.poll(() => warnings.length).toBe(4);
     expect(warnings.some((text) => text.includes('CRadio inside a CRadioGroup ignores its own v-model'))).toBe(true);
     expect(warnings.some((text) => text.includes('CCheckbox inside a CCheckboxGroup ignores its own v-model'))).toBe(true);
     expect(warnings.some((text) => text.includes('CLabel inside a CRadioGroup or CCheckboxGroup is not associated'))).toBe(true);
+    expect(warnings.some((text) => text.includes('CField holds several controls with the same id'))).toBe(true);
 });

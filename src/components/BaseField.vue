@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, inject, provide, readonly, useAttrs, useTemplateRef } from 'vue';
+import { computed, inject, onMounted, provide, readonly, useAttrs, useTemplateRef } from 'vue';
+import { isDev } from './internal/env';
 import { useGeneratedId } from './internal/id';
 import { fieldKey } from './internal/keys';
 import type { FieldContext } from './internal/keys';
@@ -74,6 +75,21 @@ provide(fieldKey, {
     syncValidity: syncEveryField,
     forgetControl: forgetEveryControl
 });
+
+// Controls do not register with their field, so the DOM is asked once they are
+// mounted. Ids are compared as strings: an app's own id may not be a valid selector.
+if (isDev()) {
+    onMounted(() => {
+        const sharing = [
+            ...rootRef.value!.querySelectorAll('[id]')
+        ].filter((element) => element.id === fieldId.value);
+
+        if (sharing.length > 1) {
+            console.warn('[Charpente] CField holds several controls with the same id. Use one CField per control, '
+                + 'or give the others an explicit `id`.');
+        }
+    });
+}
 
 defineExpose({
     el: rootRef,

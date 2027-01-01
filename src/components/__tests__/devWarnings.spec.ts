@@ -168,6 +168,55 @@ describe('development warnings', () => {
         });
     });
 
+    describe('a CField holding several controls', () => {
+        it.each([
+            [
+                'two inputs',
+                '<BaseField><BaseInput/><BaseInput/></BaseField>'
+            ],
+            [
+                'two checkboxes under an explicit field id',
+                '<BaseField id="own"><BaseCheckbox/><BaseCheckbox/></BaseField>'
+            ]
+        ])('warns about the duplicate id: %s', (_, template) => {
+            mount({
+                components,
+                template
+            });
+
+            expect(charpenteWarnings()).toEqual([
+                expect.stringContaining('one CField per control')
+            ]);
+        });
+
+        it.each([
+            [
+                'a group',
+                '<BaseField><BaseRadioGroup><BaseRadio value="a"/><BaseRadio value="b"/></BaseRadioGroup></BaseField>'
+            ],
+            [
+                'one CField per group item',
+                '<BaseField><BaseCheckboxGroup><BaseField><BaseCheckbox value="a"/></BaseField>'
+                    + '<BaseField><BaseCheckbox value="b"/></BaseField></BaseCheckboxGroup></BaseField>'
+            ],
+            [
+                'a nested CField',
+                '<BaseField><BaseInput/><BaseField><BaseInput/></BaseField></BaseField>'
+            ],
+            [
+                'an explicit id on the other control',
+                '<BaseField><BaseInput/><BaseInput id="other"/></BaseField>'
+            ]
+        ])('stays silent with %s', (_, template) => {
+            mount({
+                components,
+                template
+            });
+
+            expect(charpenteWarnings()).toEqual([]);
+        });
+    });
+
     it('stays silent in a production build', () => {
         vi.stubEnv('NODE_ENV', 'production');
 
@@ -179,6 +228,7 @@ describe('development warnings', () => {
             template: `
                 <BaseRadioGroup><BaseRadio v-model="own" value="a"/><BaseLabel>A</BaseLabel></BaseRadioGroup>
                 <BaseCheckboxGroup><BaseCheckbox v-model="own" value="b"/></BaseCheckboxGroup>
+                <BaseField><BaseInput/><BaseInput/></BaseField>
             `
         });
 
@@ -198,6 +248,7 @@ describe('development warnings', () => {
                 <BaseLabel>Alone</BaseLabel>
                 <BaseRadioGroup><BaseRadio v-model="own" value="a"/></BaseRadioGroup>
                 <BaseCheckboxGroup><BaseCheckbox v-model="own" value="b"/></BaseCheckboxGroup>
+                <BaseField><BaseInput/><BaseInput/></BaseField>
             `
         })).not.toThrow();
 

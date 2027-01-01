@@ -188,7 +188,8 @@ referenced through `aria-describedby`, and `aria-invalid` on a rejected control.
 
 Every control inside a field takes the field id and its `aria-describedby`, and is flagged `aria-invalid` whenever the
 field is. Two controls in one field would therefore share an id — invalid HTML, and a label that names only one of
-them. Wrap each control in its own `CField`.
+them. Wrap each control in its own `CField`. In development, a field that mounts with several elements
+carrying its id logs a warning.
 
 If several controls do end up in one field, the field stays invalid while any of the rejected ones still is, but it
 shows one message at a time: the latest one reported.
