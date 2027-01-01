@@ -15,30 +15,10 @@
                         "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-context.sh\""
                     }
                 ]
-            },
-            {
-                "hooks": [
-                    {
-                        "type": "command",
-                        "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-node.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.mjs\""
-                    }
-                ]
-            }
-        ],
-        "PreToolUse": [
-            {
-                "matcher": "Bash",
-                "hooks": [
-                    {
-                        "type": "command",
-                        "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-node.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/git-guard.mjs\""
-                    }
-                ]
             }
         ]
     },
     "permissions": {
-        "defaultMode": "plan",
         "allow": [
             "Read",
             "Write",
@@ -153,8 +133,15 @@
         ]
     },
     "language": "English",
-    "statusLine": {
-        "type": "command",
-        "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-node.sh\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/statusline.mjs\""
+    "extraKnownMarketplaces": {
+        "brigade": {
+            "source": {
+                "source": "github",
+                "repo": "front-factory/brigade"
+            }
+        }
+    },
+    "enabledPlugins": {
+        "brigade@brigade": true
     }
 }
