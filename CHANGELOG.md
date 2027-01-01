@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.15.0](https://github.com/charpente-ui/vue/compare/v2.14.0...v2.15.0) (2027-01-01)
+
+### Features
+
+* **field:** warn when several controls share the field id ([7f977f5](https://github.com/charpente-ui/vue/commit/7f977f57021cf784c97dbbc36ae1662bec9859bd))
+
+### Bug Fixes
+
+* **components:** render attributes added after mount ([ea1c589](https://github.com/charpente-ui/vue/commit/ea1c5893ff6d282bc56ea8136dd8f65e2911cd5d))
+* **field:** drop the error of a disabled or removed control ([2dac540](https://github.com/charpente-ui/vue/commit/2dac540a1d9e7b490677b1ed4f29ffb7cca3b3c8))
+* **form:** honour noValidate passed in camelCase ([d5b1693](https://github.com/charpente-ui/vue/commit/d5b1693041aba4c663987094f2efd3943048aec1))
+* **group:** accept a null checkbox model and any radio value ([bd99917](https://github.com/charpente-ui/vue/commit/bd99917d1596deba1f5f31632307976a16f43922))
+* **group:** keep null out of the type CCheckboxGroup emits ([3f268dd](https://github.com/charpente-ui/vue/commit/3f268dde7a1d45f1316ecf4a01653e6511c82d07))
+
 ## [2.14.0](https://github.com/charpente-ui/vue/compare/v2.13.0...v2.14.0) (2026-12-16)
 
 ### Features
