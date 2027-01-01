@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, readonly, useAttrs, useTemplateRef } from 'vue';
+import { computed, provide, readonly, useAttrs, useModel, useTemplateRef } from 'vue';
 import { checkboxGroupKey, fieldKey } from './internal/keys';
 import { useFieldGroup } from './internal/field';
 
@@ -8,13 +8,24 @@ defineOptions({
     inheritAttrs: false
 });
 
-defineProps<{
+// Declared by hand instead of `defineModel()`, which types the prop and its event alike:
+// `null` is accepted but never emitted, so a handler need not expect it.
+const props = withDefaults(defineProps<{
     legend?: string;
+    modelValue?: (string | number)[] | null;
+    // Unused, declared so that a `v-model` modifier does not land on the fieldset.
+    modelModifiers?: Record<string, boolean>;
+}>(), {
+    legend: undefined,
+    modelValue: () => [],
+    modelModifiers: () => ({})
+});
+
+defineEmits<{
+    'update:modelValue': [value: (string | number)[]];
 }>();
 
-const model = defineModel<(string | number)[] | null>({
-    default: () => []
-});
+const model = useModel(props, 'modelValue');
 
 // The items need an array: with `null`, a native checkbox `v-model` toggles a boolean.
 // Normalized on read only, so nothing is emitted until the user checks a box.
