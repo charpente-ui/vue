@@ -32,7 +32,8 @@ useCustomValidity(selectRef, ruleValue, () => props.rule);
 // array instead; a bound array goes through untouched.
 const selectModel = computed({
     get: () => {
-        const multiple = 'multiple' in attrs && attrs.multiple !== false;
+        // Read, not tested with `in`, which Vue does not track.
+        const multiple = attrs.multiple !== undefined && attrs.multiple !== null && attrs.multiple !== false;
 
         return multiple && !Array.isArray(model.value) ? [] : model.value;
     },

@@ -33,13 +33,15 @@ const fieldId = computed(() => {
 
 // `id` drives the label/input pairing instead of the wrapper div: reusing it
 // on both would put the same id on two different DOM elements.
-const rootAttrs = computed(() => {
+// A function, not a computed: spreading empty `attrs` reads no key, so a computed would
+// never see an attribute added later.
+function rootAttrs() {
     const rest = { ...attrs };
 
     delete rest.id;
 
     return rest;
-});
+}
 
 // One CField per group item: the group already flags the fieldset, so the item's
 // control is not flagged a second time. The field keeps its own state for its slot,
@@ -81,7 +83,7 @@ defineExpose({
 </script>
 
 <template>
-    <div v-bind="rootAttrs" ref="root" :data-invalid="dataInvalid" @invalid.capture="onInvalid" @input="onInput" @change="onInput">
+    <div v-bind="rootAttrs()" ref="root" :data-invalid="dataInvalid" @invalid.capture="onInvalid" @input="onInput" @change="onInput">
         <slot :id="fieldId" :described-by="describedBy" :invalid="invalidated" :message="validationMessage"/>
     </div>
 </template>

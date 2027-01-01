@@ -59,13 +59,15 @@ provide(fieldKey, itemField);
 
 // `name` belongs to the items: left on the fieldset, `form.elements[name]` would list
 // the fieldset among the controls.
-const fieldsetAttrs = computed(() => {
+// A function, not a computed: spreading empty `attrs` reads no key, so a computed would
+// never see an attribute added later.
+function fieldsetAttrs() {
     const rest = { ...attrs };
 
     delete rest.name;
 
     return rest;
-});
+}
 
 // The native element, kept consistent with the form controls so a ref on any
 // Charpente component reaches its DOM node the same way.
@@ -77,7 +79,7 @@ defineExpose({
 </script>
 
 <template>
-    <fieldset ref="fieldset" v-bind="fieldsetAttrs" :aria-describedby="describedBy"
+    <fieldset ref="fieldset" v-bind="fieldsetAttrs()" :aria-describedby="describedBy"
               :aria-invalid="ariaInvalid" :data-invalid="dataInvalid" @invalid.capture="standalone && onInvalid($event)"
               @input="standalone && onInput($event)" @change="standalone && onInput($event)">
         <legend v-if="legend">{{ legend }}</legend>
